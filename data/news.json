@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T20:29:14+09:00",
+  "updatedAt": "2026-11-30T04:55:05+09:00",
   "items": [
     {
       "type": "news",
@@ -7,6 +7,13 @@
       "source": "뉴시스",
       "date": "2026-11-29",
       "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wZS1QbmNmLXBaa2FJVkRKa0FWVzNuRFEwMzlrZzBTUHNtd2tkQzRsa1M4VDB2b09jb05XZ3dJaFgyTjhFODZlTlV1Q1ZqUDcwaWRNZkRvcGo0WTJIWEtGbNIBeEFVX3lxTE9Rb0FTcWVIZXp0ZmcycmpvNmRma1VvNVUzZ0U5RF9QeDdta3U0N1MwU1lPNTNCb2l1YTRXUmJQNnFYY2Uyb2RqYk1zMjlJYlQwYmtyUGloMTNhdGlLQ3NidGlfWGlZVEtGT2tsY2xBRGh4LWdLUS1VVQ?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "파주시 교하도서관, 지역서점과 함께 만드는 연말행사",
+      "source": "파주바른신문",
+      "date": "2026-11-28",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9mMnNTZnAtMEFLeTVmMlFVT083X2hoUlE4TVhZSEdaUFZRdnZ4UF9EMlFPOFpKSmwyeVluR2FxUjM1dmJoVFRqUmhxLVRPalpocDlIdVdlTm84TGJJTHJxbmRQb3Qydw?oc=5"
     },
     {
       "type": "news",
@@ -28,13 +35,6 @@
       "source": "브런치",
       "date": "2026-11-27",
       "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFB6UmhuNW95d1QtRmpQYWpESVlaRXJMeWdIM2h4UTN3dl9aX3hfRmdSVzFRQ0w0SDBLakNBcnhLZXdtaW0wVFc0?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "기억을 글과 그림으로… 성북구 '기억서점' 출판기념회 개최",
-      "source": "국제뉴스",
-      "date": "2026-11-20",
-      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4tNGJrYVEwZU40TkUwY1JLaEdkRkNIUkFLV2p3c1FWZXVlbXpfOHFmZ29WQ1pFNms4c004T1RlYVhrMDU0RkR5VzF4Rkx2TTZJNV9vc2hPU1VOeDVXMExGYU5CN2s1RXpVNlBJc1NB?oc=5"
     }
   ]
 }
