@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-11-29T10:52:45+09:00",
+  "updatedAt": "2026-11-29T20:29:14+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "오름 달리고 동네 책방으로…제주 여행, 저탄소·로컬로 체질 전환",
+      "source": "뉴시스",
+      "date": "2026-11-29",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1wZS1QbmNmLXBaa2FJVkRKa0FWVzNuRFEwMzlrZzBTUHNtd2tkQzRsa1M4VDB2b09jb05XZ3dJaFgyTjhFODZlTlV1Q1ZqUDcwaWRNZkRvcGo0WTJIWEtGbNIBeEFVX3lxTE9Rb0FTcWVIZXp0ZmcycmpvNmRma1VvNVUzZ0U5RF9QeDdta3U0N1MwU1lPNTNCb2l1YTRXUmJQNnFYY2Uyb2RqYk1zMjlJYlQwYmtyUGloMTNhdGlLQ3NidGlfWGlZVEtGT2tsY2xBRGh4LWdLUS1VVQ?oc=5"
+    },
     {
       "type": "news",
       "title": "‘책방 짙은:’, 2026 길 위의 인문학 마무리",
@@ -23,18 +30,11 @@
       "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFB6UmhuNW95d1QtRmpQYWpESVlaRXJMeWdIM2h4UTN3dl9aX3hfRmdSVzFRQ0w0SDBLakNBcnhLZXdtaW0wVFc0?oc=5"
     },
     {
-      "type": "news",
-      "title": "[가장 급진적인 로컬, 동네서점](15) AI 인클로저 - 책과 서점의 현재",
-      "source": "주간경향",
-      "date": "2026-11-27",
-      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE8yeHFZS2lrSERmN0ozQVhjWnhLU29Cck8xanNRXzhhX1RzVXFDUlFEWmYyTzdZVGoxQk1fSXkweEhEeFpqX3g1M3dEVm0zTXdPZ3FKVjRFOGZBUXRvUmc?oc=5"
-    },
-    {
       "type": "event",
-      "title": "“책도 팔고 책방도 팝니다” 일일 체험비 내고 책방 사장 되다",
-      "source": "K-공감",
-      "date": "2026-11-27",
-      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxOZFp5QXlDeFQyV0hUVkh0Wmp4RlREaXlCeFBsSFZSeG5NeGFvWmtpN1BWOExMV2ZPWDlST0tWV1lJaVRzT0piT3FEUERQSkdCazlHNG9TZmFIRGxlQldsSkhWbTQ2T0VZYlptbGZ5bzZJcTlyS1lEbXpLWF9rNlRxYkJuLU1rUF85TXFLRWM4OS1MbVFqWkpSX3RmNWwxczF5bEpJWU5tVm04Z2hPM0dJMTNUUEJzeUxmaFBtZ19VSlN2bXo5aWE5U1pkTnRtR3BsaDFJNEx3TUpTMHpobjlXeHJOV2hyVkNYTDVsU2tzQVlpQUtsR1dmalRzR0w4amhPRVRfVjVPWWd0QlE?oc=5"
+      "title": "기억을 글과 그림으로… 성북구 '기억서점' 출판기념회 개최",
+      "source": "국제뉴스",
+      "date": "2026-11-20",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4tNGJrYVEwZU40TkUwY1JLaEdkRkNIUkFLV2p3c1FWZXVlbXpfOHFmZ29WQ1pFNms4c004T1RlYVhrMDU0RkR5VzF4Rkx2TTZJNV9vc2hPU1VOeDVXMExGYU5CN2s1RXpVNlBJc1NB?oc=5"
     }
   ]
 }
