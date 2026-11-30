@@ -813,7 +813,7 @@
     const onComments = state.dtab === 'comments';
     /* 위쪽 내용(.detail-main)과 하단 버튼(.sticky)을 나눠서, 탭 내용이 짧아도 버튼은 항상 화면 맨 아래(하단 메뉴 바로 위)에 놓여요 */
     box.innerHTML = '<div class="detail-main">' +
-      '<div class="hero"><span class="hero-letter" aria-hidden="true">' + esc(s.title[0]) + '</span><small>' + esc(s.district) + '</small></div>' +
+      '<div class="hero detail-hero-thumb" style="background-image:url(' + thumbSrc(s) + ')" role="img" aria-label="' + esc(s.title) + ' 썸네일"></div>' +
       '<div class="title-row"><div class="detail-title-with-source"><h2>' + esc(s.title) + '</h2>' + sourceBadge(s) + '</div>' +
       (me() ? '<button type="button" class="heart" data-action="toggleFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button>' : '') + '</div>' +
       '<div class="chips mini">' + chipTags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' +
@@ -1111,11 +1111,10 @@
   function myFavHTML() {
     const f = favorites().map(getStore);
     if (!f.length) return '<div class="state"><div class="icon">☆</div><h3>즐겨찾기한 책방이 없어요</h3><p>마음에 드는 책방의 ☆를 눌러 저장해 보세요.</p></div><button type="button" class="btn" data-nav="list">책방 탐색하기</button>';
-    return '<h3 class="section first">즐겨찾기한 책방 ' + f.length + '곳</h3>' +
+    return '<div class="section first fav-section-head"><h3>즐겨찾기한 책방 ' + f.length + '곳</h3><button type="button" class="fav-reset" data-action="clearFavorites" aria-label="즐겨찾기 전체 초기화"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg>초기화</button></div>' +
       f.map((s) => cardHTML(s, 'openDetail',
-        '<div class="card-acts"><button type="button" class="btn sm" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
-        '<button type="button" class="btn light sm" data-action="reviewFor" data-id="' + s.id + '">후기 쓰기</button>' +
-        '<button type="button" class="btn light sm" data-action="unfav" data-id="' + s.id + '">해제</button></div>', '', true)).join('');
+        '<div class="card-acts fav-card-actions"><button type="button" class="btn sm saved-review-btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
+        '<button type="button" class="btn light sm saved-review-btn" data-action="reviewFor" data-id="' + s.id + '">후기 쓰기</button></div>', '')).join('');
   }
   function myReviewsHTML() {
     const rs = db.get(KEY.reviews, []).filter((r) => getStore(r.bookstoreId));
@@ -1166,7 +1165,7 @@
     const isPublic = x.visibility === 'public';
     const visibility = x.srcId || x.from
       ? '<span class="badge">' + esc(x.from || '다른 사용자') + '님의 코스</span>'
-      : '<button type="button" class="saved-vis-toggle" role="switch" aria-checked="' + isPublic + '" aria-label="코스 공개 여부" data-action="toggleVis" data-id="' + esc(x.id) + '"><span class="' + (!isPublic ? 'selected' : '') + '">비공개</span><span class="' + (isPublic ? 'selected' : '') + '">공개</span></button>';
+      : '<button type="button" class="saved-vis-toggle' + (isPublic ? ' is-public' : '') + '" role="switch" aria-checked="' + isPublic + '" aria-label="코스 공개 여부" data-action="toggleVis" data-id="' + esc(x.id) + '"><span class="vis-track" aria-hidden="true"><span class="vis-thumb"></span></span><span class="vis-label">' + (isPublic ? '공개' : '비공개') + '</span></button>';
     const reviewBtn = !getStore(x.bookstoreId) ? ''
       : hasReview(x.bookstoreId)
         ? '<button type="button" class="btn light sm saved-review-btn" disabled>후기 작성 ✓</button>'
@@ -1991,6 +1990,14 @@
     },
     toggleFav(el) { toggleFav(el.dataset.id); },
     cardFav(el) { toggleFav(el.dataset.id); },
+    clearFavorites() {
+      if (!signedIn()) return;
+      confirmSheet('즐겨찾기 초기화', '즐겨찾기한 책방을 모두 해제할까요?', '초기화', () => {
+        db.set(KEY.fav, []);
+        renderMy();
+        toast('즐겨찾기를 초기화했어요.');
+      });
+    },
     undoFav(el) { setFav(el.dataset.id, true); refreshFav(el.dataset.id); toast('즐겨찾기를 되돌렸어요.'); },
     copyAddr(el) { const s = getStore(el.dataset.id); if (s) copyText(s.address); },
     startCourse(el) { startCourse(el.dataset.id); },
@@ -2164,7 +2171,7 @@
     const el = e.target.closest('[data-action]');
     if (!el) return;
     if (el.closest('#toast')) $('#toast').classList.remove('show');
-    const memberOnlyActions = ['toggleFav','cardFav','undoFav','startCourse','openReviews','reviewFor','pickReviewStore','delReview','likeCourse','takeCourse','saveCourse','saveAsNew','editCourse','moveItem','removeItem','addPlace','chooseAddPlace','chooseStore','setWalkOn','setWalkMin','setReadMin','makeCourse','toggleVis','nudgeOff'];
+    const memberOnlyActions = ['toggleFav','cardFav','clearFavorites','undoFav','startCourse','openReviews','reviewFor','pickReviewStore','delReview','likeCourse','takeCourse','saveCourse','saveAsNew','editCourse','moveItem','removeItem','addPlace','chooseAddPlace','chooseStore','setWalkOn','setWalkMin','setReadMin','makeCourse','toggleVis','nudgeOff'];
     if (memberOnlyActions.includes(el.dataset.action) && !requireMember()) return;
     const fn = actions[el.dataset.action];
     if (fn) fn(el, e);
