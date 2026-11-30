@@ -541,10 +541,23 @@ label.section{display:block}
 .saved-course-icon:hover{background:var(--hover);color:var(--ink)}
 .saved-course-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .saved-course-actions{align-items:center;justify-content:space-between}
-.saved-vis-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:max-content;max-width:100%;box-sizing:border-box;padding:2px;gap:1px;border:1px solid var(--line-strong);border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.2;white-space:nowrap;min-height:26px;height:26px;margin:0}
-.saved-vis-toggle span{flex:0 0 auto;padding:3px 5px;border-radius:999px}
-.saved-vis-toggle .selected{background:var(--dark);color:var(--on-dark);font-weight:700}
+.saved-vis-toggle{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;width:max-content;box-sizing:border-box;height:30px;min-height:30px;padding:4px 12px 4px 5px;border:1px solid var(--line-strong);border-radius:999px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:600;line-height:1;white-space:nowrap;margin:0}
+.saved-vis-toggle:hover{background:var(--soft)}
+.saved-vis-toggle .vis-track{position:relative;display:inline-block;width:34px;height:20px;border-radius:999px;background:var(--mid);transition:background .2s}
+.saved-vis-toggle .vis-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .2s,background .2s}
+.saved-vis-toggle.is-public .vis-track{background:var(--dark)}
+.saved-vis-toggle.is-public .vis-thumb{transform:translateX(14px);background:var(--on-dark)}
+.saved-vis-toggle .vis-label{padding-right:1px}
 .saved-course-icon:focus-visible,.saved-vis-toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* 저장 코스 후기 버튼: 공개 토글과 같은 높이 */
-.saved-course-actions .saved-review-btn{width:auto;flex:0 0 auto;min-height:26px;height:26px;box-sizing:border-box;padding:3px 8px;font-size:11px;line-height:1.2;border-radius:6px;margin:0;white-space:nowrap}
+.saved-course-actions .saved-review-btn,.fav-card-actions .saved-review-btn{width:auto;flex:0 0 auto;min-height:26px;height:26px;box-sizing:border-box;padding:3px 8px;font-size:11px;line-height:1.2;border-radius:6px;margin:0;white-space:nowrap}
+
+/* Match bookstore detail imagery to the exploration card. */
+.hero.detail-hero-thumb{background-position:center;background-size:cover;background-repeat:no-repeat}
+
+/* 즐겨찾기 목록 제목 및 초기화 */
+.fav-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fav-section-head h3{font-size:inherit;margin:0}
+.fav-reset{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;border:0;background:none;color:var(--muted);font-size:.85rem;padding:4px 0;cursor:pointer}
+.fav-reset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
