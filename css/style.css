@@ -445,7 +445,7 @@ label.section{display:block}
 @media(max-width:360px){.home-hero{padding:36px 16px 22px;min-height:340px}.home-hero h2{font-size:1.5rem}}
 
 /* 책방 탐색·코스: 스크롤할 때만 표시되는 맨 위로 버튼 */
-.scroll-top-button{position:absolute;right:18px;bottom:76px;z-index:30;width:46px;height:46px;border:0;border-radius:50%;background:#2d2d2d;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;align-items:center;justify-content:center}
+.scroll-top-button{position:absolute;right:18px;bottom:140px;z-index:30;width:46px;height:46px;border:0;border-radius:50%;background:#2d2d2d;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;align-items:center;justify-content:center}
 .scroll-top-button:not([hidden]){display:flex}
 .scroll-top-button[hidden]{display:none!important}
 .scroll-top-button:focus-visible{outline:3px solid #7aa5ff;outline-offset:3px}
@@ -454,9 +454,9 @@ label.section{display:block}
 /* v0.5 화면 개선: 추천 캐러셀, 공통 썸네일, 히어로 모션 */
 .apphead{position:relative;z-index:10;background:var(--paper)}
 .body-back{display:inline-flex;align-items:center;gap:5px;margin:0 0 13px;padding:5px 0;background:none;border:0;color:var(--ink);font-size:.94rem;font-weight:700}
-.home-pick-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:0 1px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.home-pick-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;padding:0 1px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .home-pick-grid::-webkit-scrollbar{display:none}
-.home-pick-card{flex:0 0 calc((100% - 10px)/2);scroll-snap-align:start;min-width:0;padding-bottom:11px}
+.home-pick-card{flex:0 0 calc((100% - 20px)/2.5);scroll-snap-align:start;min-width:0;padding-bottom:11px}
 .home-pick-visual{height:auto;aspect-ratio:4/3;display:block;padding:0;overflow:hidden;background:var(--mid)}
 .home-pick-visual img{display:block;width:100%;height:100%;object-fit:cover}
 .home-pick-place{margin-bottom:4px}
@@ -509,9 +509,42 @@ label.section{display:block}
 .home-news-tag{display:inline-block;margin-right:1px;padding:1px 7px;border-radius:5px;font-size:.72rem;font-weight:700;line-height:1.35;letter-spacing:-.02em;vertical-align:1px;white-space:nowrap}
 .home-news-item.is-news .home-news-tag{background:var(--soft);color:var(--ink);border:1px solid var(--line-strong)}
 .home-news-item.is-event .home-news-tag{background:var(--dark);color:var(--on-dark);border:1px solid var(--dark)}
-.home-news-item>span:nth-child(2) b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.4;word-break:keep-all}
+.home-news-item>span:nth-child(2) b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 
 /* 상세 정보의 모든 값은 전화번호와 같은 시작점에 정렬합니다. */
 .fact{gap:8px}
 .fact>span:first-child,.fact.phone-fact>span:first-child{width:54px;flex:0 0 54px;font-size:.95rem;letter-spacing:normal;white-space:nowrap}
 .fact .val{min-width:0}
+
+@media(prefers-reduced-motion:reduce){.home-pick-grid{scroll-behavior:auto}}
+
+/* 홈 인기 코스: 제목, 작성자 정보, 이동 경로를 구분 */
+.home-course-top{align-items:flex-start;gap:6px}
+.home-course-top .home-course-title{display:flex;align-items:flex-start;gap:5px;flex:1;min-width:0;line-height:1.45}
+.home-course-title .home-course-name{flex:0 1 auto;min-width:0;color:var(--ink);font-size:inherit;font-weight:700;overflow-wrap:anywhere;word-break:keep-all}
+.home-course-title .home-course-arrow{flex:none;white-space:nowrap;line-height:1.65}
+.home-course-likes{white-space:nowrap}
+.home-course-meta{font-size:.79rem;color:var(--muted);line-height:1.55;margin:5px 0 9px;overflow-wrap:anywhere}
+.home-course-route{display:flex;align-items:flex-start;gap:7px;border-top:1px solid var(--line);background:var(--soft);border-radius:5px;padding:8px;font-size:.83rem;line-height:1.55}
+.home-course-route-label{flex:none;font-weight:700;color:var(--muted)}
+.home-course-route-text{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.home-heading .home-course-more{white-space:nowrap;text-decoration:none;font-weight:600}
+.home-heading .home-course-more:hover{text-decoration:underline}
+
+/* Keep the arrow next to the title, not next to the likes. */
+.home-course-top .home-course-title{justify-content:flex-start;text-align:left}
+.home-course-route-text{flex:1}
+
+/* 저장 코스: 공개 범위 토글 및 제목 오른쪽 편집/삭제 */
+.saved-course-tools{display:flex;gap:2px;flex:none;align-items:center}
+.saved-course-icon{display:grid;place-items:center;width:32px;height:32px;padding:6px;border:0;background:transparent;color:var(--muted);border-radius:6px}
+.saved-course-icon:hover{background:var(--hover);color:var(--ink)}
+.saved-course-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.saved-course-actions{align-items:center;justify-content:space-between}
+.saved-vis-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:max-content;max-width:100%;box-sizing:border-box;padding:2px;gap:1px;border:1px solid var(--line-strong);border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.2;white-space:nowrap;min-height:26px;height:26px;margin:0}
+.saved-vis-toggle span{flex:0 0 auto;padding:3px 5px;border-radius:999px}
+.saved-vis-toggle .selected{background:var(--dark);color:var(--on-dark);font-weight:700}
+.saved-course-icon:focus-visible,.saved-vis-toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 저장 코스 후기 버튼: 공개 토글과 같은 높이 */
+.saved-course-actions .saved-review-btn{width:auto;flex:0 0 auto;min-height:26px;height:26px;box-sizing:border-box;padding:3px 8px;font-size:11px;line-height:1.2;border-radius:6px;margin:0;white-space:nowrap}
