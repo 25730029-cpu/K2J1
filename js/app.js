@@ -23,6 +23,38 @@
   let currentUser = null;
   let currentProfile = null;
   let writes = Promise.resolve();
+  let publicRows = [], likeCounts = new Map();
+  async function refreshPublic() {
+    const [courses, counts] = await Promise.all([
+      supa.from('public_courses').select('id,user_id,author_name,title,course_data,created_at'),
+      supa.rpc('get_course_like_counts')
+    ]);
+    if (courses.error) throw courses.error;
+    if (counts.error) throw counts.error;
+    publicRows = (courses.data || []).filter(r => Array.isArray(r.course_data?.order)).map(r => ({...r.course_data, id:r.id, author:r.author_name, title:r.title, createdAt:r.course_data.createdAt || r.created_at, ownerId:r.user_id, likes:0}));
+    likeCounts = new Map((counts.data || []).map(r => [String(r.course_id), Number(r.like_count)]));
+    for (const c of publicRows) for (const p of (c.places || [])) if (p.id && Array.isArray(p.coordinates)) nearbyPlaces.set(p.id,p);
+  }
+  function sharedList() { return state.shared.concat(publicRows); }
+  function countLikes(x) { return Number(x.likes || 0) + (likeCounts.get(x.publicId || x.id) || 0); }
+  async function refreshPublicScreen() {
+    try { await writes; await refreshPublic(); if (current === 'home' || current === 'course') renderScreen(current); }
+    catch(e) { console.error('Public courses:',e); toast('공개 코스를 불러오지 못했어요.'); }
+  }
+  async function syncPublished(uid, value) {
+    const wanted = value.filter(c => c.publicId && c.visibility === 'public' && !c.srcId);
+    const existing = await supa.from('public_courses').select('id').eq('user_id',uid);
+    if (existing.error) throw existing.error;
+    for (const row of existing.data || []) if (!wanted.some(c => c.publicId === row.id)) {
+      const result = await supa.from('public_courses').delete().eq('id',row.id).eq('user_id',uid);
+      if (result.error) throw result.error;
+    }
+    for (const c of wanted) {
+      const course_data = {bookstoreId:c.bookstoreId,includeWalk:c.includeWalk,walkMinutes:c.walkMinutes,readingMinutes:c.readingMinutes,order:c.order,places:c.places || [],createdAt:c.createdAt};
+      const result = await supa.from('public_courses').upsert({id:c.publicId,user_id:uid,author_name:currentProfile.nickname,title:c.title,course_data,updated_at:new Date().toISOString()});
+      if (result.error) throw result.error;
+    }
+  }
   const tableMap = {
     [KEY.reviews]: 'reviews', [KEY.visits]: 'visits', [KEY.courses]: 'saved_courses',
     [KEY.likes]: 'course_likes', [KEY.recent]: 'recent_views', [KEY.settings]: 'user_settings'
@@ -36,7 +68,8 @@
       if (k === KEY.fav) { localStorage.setItem('bookbangteum.fav.' + (currentUser?.id || 'guest'), JSON.stringify(v)); return; }
       if (!currentUser) { toast('개인 데이터 저장은 로그인이 필요해요.'); return; }
       privateCache[k] = structuredClone(v);
-      writes = writes.then(() => savePrivate(k, v)).catch(err => { console.error(err); toast('DB 저장에 실패했어요. 다시 확인해 주세요.'); });
+      writes = writes.then(async () => { await savePrivate(k, v); return true; }).catch(err => { console.error(err); toast('DB 저장에 실패했어요. 다시 확인해 주세요.'); return false; });
+      return writes;
     }
   };
   const PW_RE = /^(?=.*[A-Za-z])(?=.*[0-9]).{8,72}$/;
@@ -73,9 +106,11 @@
     if(k===KEY.likes) rows=value.map(id=>({user_id:uid,course_id:String(id)}));
     if(k===KEY.recent) rows=value.map(id=>({user_id:uid,bookstore_id:String(id)}));
     if(rows.length){const {error}=await supa.from(table).insert(rows);if(error)throw error;}
+    if(k===KEY.courses) await syncPublished(uid,value);
+    if(k===KEY.courses || k===KEY.likes) await refreshPublic();
   }
   async function loadPrivate(user) {
-    currentUser=user; currentProfile=null;
+    currentUser=user; currentProfile=null; nearbyPlaces.clear();
     Object.keys(privateCache).forEach(k=>delete privateCache[k]);
     if(!user) return;
     const tables=['profiles','reviews','visits','saved_courses','course_likes','recent_views','user_settings'];
@@ -87,13 +122,14 @@
     privateCache[KEY.reviews]=reviews.map(r=>{try{return JSON.parse(r.content)}catch{return {reviewId:r.id,bookstoreId:r.bookstore_id,tags:r.tags,comment:r.content||''}}});
     privateCache[KEY.visits]=visits.map(r=>{try{return JSON.parse(r.memo)}catch{return {id:r.id,bookstoreId:r.bookstore_id,memo:r.memo||''}}});
     privateCache[KEY.courses]=courses.map(r=>r.course_data);
+    for (const c of privateCache[KEY.courses]) for (const p of (c.places || [])) if (p.id && Array.isArray(p.coordinates)) nearbyPlaces.set(p.id, p);
     privateCache[KEY.likes]=likes.map(r=>r.course_id);
     privateCache[KEY.recent]=recent.sort((a,b)=>b.viewed_at.localeCompare(a.viewed_at)).map(r=>r.bookstore_id);
     privateCache[KEY.settings]=settings[0]?.settings||{};
     if (!p) await saveProfile();
   }
   async function refreshLogin(user) {
-    await writes; await loadPrivate(user);
+    await writes; await loadPrivate(user); await refreshPublic().catch(console.error);
     syncAuthUI(); applySettings(); go('home',{reset:true});
   }
 
@@ -137,11 +173,11 @@
   const TITLES = {
     auth: '로그인 / 회원가입', home: '책방틈', list: '책방 탐색', detail: '책방 상세', reviews: '후기 작성',
     my: '나의 책방', course: '코스', 'course-setup': '코스 만들기', map: '지도·코스 결과', edit: '코스 편집',
-    taste: '나의 취향', 'done-course': '저장 완료', signup: '프로필 설정', profile: '내 정보 설정'
+    taste: '나의 취향', signup: '프로필 설정', profile: '내 정보 설정'
   };
   const NAV_OF = {
     auth: 'home', home: 'home', taste: 'home', list: 'list', detail: 'list', reviews: 'list',
-    course: 'course', 'course-setup': 'course', map: 'course', edit: 'course', 'done-course': 'course', my: 'my', signup: 'home', profile: 'home'
+    course: 'course', 'course-setup': 'course', map: 'course', edit: 'course', my: 'my', signup: 'home', profile: 'home'
   };
   const MOOD_FILTERS = ['조용함', '아늑함', '활기참', '감성적', '깔끔함'];
   const FACILITY_FILTERS = ['좌석', '음료', '콘센트', '오래 머물기', '혼자 가기'];
@@ -191,7 +227,7 @@
   const COURSE_WALK_OPTS = [10, 20, 30];
   const COURSE_READ_OPTS = [30, 60, 120];
   function blankCourse(storeId) {
-    return { id: null, title: '', storeId, includeWalk: true, walkMinutes: 20, readingMinutes: 60, order: [], visibility: 'private' };
+    return { id: null, title: '', storeId, includeWalk: true, walkMinutes: 20, readingMinutes: 60, order: [], visibility: 'public' };
   }
   const COURSE_TITLE_MAX = 40;
   /* 코스 이름을 비워 두면 '책방 이름 중심 산책 코스'처럼 자동으로 정해요 */
@@ -202,7 +238,8 @@
   /* 코스 종류: 새로 만드는 코스 / 내가 만든 저장 코스 / 다른 사람의 공유 코스(담았거나 둘러보는 중) */
   const courseKind = (c) => (c.srcId ? 'shared' : c.id ? 'own' : 'new');
   const getStore = (id) => state.stores.find((s) => s.id === id);
-  const getPlace = (id) => state.places.find((p) => p.id === id);
+  const nearbyPlaces = new Map();
+  const getPlace = (id) => nearbyPlaces.get(id) || state.places.find((p) => p.id === id);
   const favorites = () => db.get(KEY.fav, []).filter((id) => getStore(id));
   const isFav = (id) => db.get(KEY.fav, []).includes(id);
   const activeValues = (key) => state.applied.filter((a) => a.key === key).map((a) => a.value);
@@ -256,7 +293,11 @@
   }
 
   /* ---------- 화면 설정 / 최근 본 책방 ---------- */
-  const settings = () => Object.assign({ fs: 'm', theme: 'auto' }, db.get(KEY.settings, {}));
+  const settings = () => {
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem(KEY.settings) || '{}') || {}; } catch {}
+    return Object.assign({ fs: 'm', theme: 'auto' }, local, db.get(KEY.settings, {}));
+  };
   function applySettings() {
     const s = settings(), r = document.documentElement;
     r.setAttribute('data-fs', s.fs);
@@ -357,7 +398,7 @@
     const btn = $('#scrollTopButton');
     const scroller = $('#screens');
     if (!btn || !scroller) return;
-    btn.hidden = !(['list', 'course'].includes(current) && scroller.scrollTop > 240);
+    btn.hidden = !(['home', 'list', 'course', 'my'].includes(current) && scroller.scrollTop > 240);
   }
   $('#screens').addEventListener('scroll', updateScrollTopButton, { passive: true });
   $('#scrollTopButton').addEventListener('click', () => {
@@ -385,6 +426,7 @@
       if (active) active.insertAdjacentHTML('afterbegin', '<button type="button" class="body-back" data-action="back" aria-label="이전 화면으로 돌아가기">‹ 이전으로</button>');
     }
     renderScreen(name);
+    if (name === 'home' || name === 'course') void refreshPublicScreen();
     $('#screens').scrollTop = opts.restore ? (scrollMem[name] || 0) : 0;
     updateScrollTopButton();
   }
@@ -395,8 +437,7 @@
   function renderScreen(name) {
     ({
       auth: () => {}, signup: renderSignup, profile: renderProfile, home: renderHome, list: renderList, detail: renderDetail, reviews: renderReviews, my: renderMy,
-      course: renderCourseHub, 'course-setup': renderSetup, map: renderMap, edit: renderEdit, taste: renderTaste,
-      'done-course': renderDoneCourse
+      course: renderCourseHub, 'course-setup': renderSetup, map: renderMap, edit: renderEdit, taste: renderTaste
     }[name] || (() => {}))();
   }
   function navTo(name) {
@@ -658,13 +699,13 @@
       return '<span class="chip' + (KW_CLASS[gi] ? ' ' + KW_CLASS[gi] : '') + '"' + (gi >= 0 ? ' title="' + esc(REVIEW_GROUPS[gi].label) + '"' : '') + '>' + esc(t) + '</span>';
     }).join('') + '</div>' : '';
   }
-  /* 줄글(한 줄) 후기만 모아요 — 최신순. 내 후기는 이 책방에 몇 번째로 남겼는지(visit)를 함께 가져요 */
+  /* 글과 키워드 후기를 모두 모아요 — 최신순. 내 후기는 이 책방에 몇 번째로 남겼는지(visit)를 함께 가져요 */
   function commentsOf(id) {
     const s = getStore(id);
     const mine = db.get(KEY.reviews, []).filter((r) => r.bookstoreId === id)
       .map((r, i) => Object.assign({}, r, { visit: Number(r.visit) || i + 1 }));
     return (s ? s.reviews : []).concat(mine)
-      .filter((r) => r && typeof r.comment === 'string' && r.comment.trim()).reverse();
+      .filter((r) => r && ((typeof r.comment === 'string' && r.comment.trim()) || (Array.isArray(r.tags) && r.tags.length))).reverse();
   }
   const VISIT_ORD = ['', '', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   const visitLabel = (n) => (n <= 10 ? VISIT_ORD[n] + ' 번째 방문' : n + '번째 방문');
@@ -767,8 +808,8 @@
     const fav = isFav(s.id);
     const chipTags = uniq(s.categories.concat(s.themes.slice(0, 1), reviewMoodValues(s.id), reviewFacilityValues(s.id)));
     const cn = commentsOf(s.id).length;
-    /* 코스 화면의 '전체 코스 / 저장한 코스'처럼, 이름·분류 아래에서 '책방 정보'와 '줄글 후기만' 중에 골라 봐요 */
-    const dtabs = [['info', '책방 정보'], ['comments', cn ? '줄글 후기 ' + cn : '줄글 후기']];
+    /* 코스 화면의 '전체 코스 / 저장한 코스'처럼, 이름·분류 아래에서 '책방 정보'와 '후기' 중에 골라 봐요 */
+    const dtabs = [['info', '책방 정보'], ['comments', cn ? '후기 ' + cn : '후기']];
     const onComments = state.dtab === 'comments';
     /* 위쪽 내용(.detail-main)과 하단 버튼(.sticky)을 나눠서, 탭 내용이 짧아도 버튼은 항상 화면 맨 아래(하단 메뉴 바로 위)에 놓여요 */
     box.innerHTML = '<div class="detail-main">' +
@@ -796,7 +837,7 @@
         ? '<div class="detail-map-slot" id="detailMap" role="region" aria-label="책방 위치 지도"><span>지도를 불러오는 중이에요</span></div>'
         : '<div class="detail-map-slot" role="region" aria-label="책방 위치 지도"><span>지도를 표시할 수 없어요</span><small>이 책방은 위치 좌표 정보가 없어요</small></div>');
   }
-  /* '줄글 후기' 탭: 한 줄 후기만 최신순으로 */
+  /* '후기' 탭: 글과 키워드 후기 */
   function detailCommentsHTML(s) {
     const list = commentsOf(s.id);
     return list.length
@@ -804,8 +845,9 @@
         '<div class="card"><b>' + esc(r.nickname || '익명') + '</b>' +
         (r.visit >= 2 ? '<span class="badge on">' + visitLabel(r.visit) + '</span>' : '') +
         (r.date ? ' <small class="muted">' + esc(r.date) + ' 작성</small>' : '') +
-        '<p class="para">“' + esc(r.comment.trim()) + '”</p></div>').join('')
-      : '<div class="state"><div class="icon">✎</div><h3>아직 줄글 후기가 없어요</h3><p>후기를 쓸 때 한 줄 후기를 남기면<br>여기에 모여요.</p></div>';
+        (typeof r.comment === 'string' && r.comment.trim() ? '<p class="para">“' + esc(r.comment.trim()) + '”</p>' : '') +
+        (Array.isArray(r.tags) && r.tags.length ? '<div class="chips mini">' + r.tags.map((t) => { const gi = REVIEW_GROUPS.findIndex((g) => g.options.includes(t)); return '<span class="chip' + (KW_CLASS[gi] ? ' ' + KW_CLASS[gi] : '') + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>').join('')
+      : '<div class="state"><div class="icon">✎</div><h3>아직 후기가 없어요</h3><p>글이나 키워드로 남긴 후기가<br>여기에 모여요.</p></div>';
   }
   /* 즐겨찾기: 화면을 넘기지 않고 그 자리에서 바꾸고, 토스트로 다음 행동/되돌리기를 제공 */
   function setFav(id, on) {
@@ -827,8 +869,8 @@
     const was = isFav(id);
     setFav(id, !was);
     refreshFav(id);
-    if (was) toast('즐겨찾기에서 해제했어요.', { label: '실행 취소', action: 'undoFav', id: id });
-    else toast('즐겨찾기에 저장했어요.', { label: '나의 책방 보기', action: 'goMyFav' });
+    if (was) toast('즐겨찾기에서 해제했어요.');
+    else toast('즐겨찾기에 저장했어요.');
   }
   function copyText(text) {
     const done = () => toast('복사했어요.');
@@ -900,6 +942,42 @@
       (homeNews.updatedAt ? '<p class="home-news-note">※ ' + newsDate(homeNews.updatedAt) + ' 기준으로 수집한 소식이에요.</p>' : '');
     return '<section class="home-block"><div class="home-heading"><div><h3>새소식</h3></div></div>' + body + '</section>';
   }
+  /* Mouse dragging complements native touch swiping on the recommendation rail. */
+  function bindHomePickSwipe(rail) {
+    let start = null, moved = false, suppressClick = false;
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      start = { x: e.clientX, left: rail.scrollLeft, id: e.pointerId };
+      moved = false; suppressClick = false;
+    });
+    rail.addEventListener('pointermove', (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) {
+        moved = true; rail.setPointerCapture(e.pointerId);
+        rail.style.scrollSnapType = 'none'; rail.style.scrollBehavior = 'auto';
+      }
+      e.preventDefault(); rail.scrollLeft = start.left - dx;
+    });
+    function finish() {
+      if (!start) return;
+      start = null;
+      if (!moved) return;
+      suppressClick = true;
+      const step = rail.firstElementChild.offsetWidth + 10;
+      const target = Math.round(rail.scrollLeft / step) * step;
+      rail.style.scrollBehavior = ''; rail.style.scrollSnapType = '';
+      rail.scrollTo({ left: target });
+    }
+    rail.addEventListener('pointerup', finish);
+    rail.addEventListener('pointercancel', finish);
+    rail.addEventListener('pointerleave', () => { if (!moved) start = null; });
+    rail.addEventListener('dragstart', (e) => e.preventDefault());
+    rail.addEventListener('click', (e) => {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+    }, true);
+  }
   function renderHome() {
     const box = $('#homeExtra');
     const discovery = $('#homeDiscovery');
@@ -914,19 +992,21 @@
       '<section class="home-block"><div class="home-heading"><h3>오늘은 이런 책방 어때요?</h3></div>' +
       '<div class="home-pick-grid" aria-label="추천 책방 6곳, 좌우로 밀어보세요">' + picks.map(homePickCard).join('') + '</div></section>' +
       homeNewsHTML();
+    bindHomePickSwipe(discovery.querySelector('.home-pick-grid'));
     /* 인기 코스 3개 (전체 코스 '인기순'과 같은 기준) — 로그인 여부와 상관없이 표시, 누르면 코스 정보 화면으로 */
     let h = '';
     const likedIds = db.get(KEY.likes, []);
-    const likeCnt = (x) => x.likes + (likedIds.includes(x.id) ? 1 : 0);
+    const likeCnt = countLikes;
     const topCourses = allCourseList(db.get(KEY.courses, []))
       .sort((a, b) => likeCnt(b) - likeCnt(a) || String(b.createdAt).localeCompare(String(a.createdAt)) || String(a.title).localeCompare(String(b.title), 'ko'))
       .slice(0, 3);
     if (topCourses.length) {
-      h += '<section class="home-block"><div class="home-heading"><div><h3>인기 코스</h3></div></div>' +
+      h += '<section class="home-block"><div class="home-heading"><h3>인기 코스</h3><button type="button" class="textbtn home-course-more" data-action="goPopularCourses">더보기 〉</button></div>' +
         topCourses.map((x) => '<div class="card home-course course-with-thumb" data-action="openCourse" data-id="' + x.id + '" data-mode="map">' +
           courseThumbHTML(x) + '<div class="course-card-content">' +
-          '<div class="home-course-top">' + courseTitleHTML(x) + '<span class="home-course-likes" aria-label="좋아요 ' + likeCnt(x) + '개">♥ ' + likeCnt(x) + '</span></div>' +
-          '<p class="para">' + esc(x.author) + '님 · ' + courseMeta(x) + '<br>' + esc(routeText(x)) + '</p></div></div>').join('') + '</section>';
+          '<div class="home-course-top"><button type="button" class="card-title home-course-title" data-action="openCourse" data-id="' + x.id + '" data-mode="map"><span class="home-course-name">' + esc(x.title) + '</span><span class="home-course-arrow" aria-hidden="true">〉</span></button><span class="home-course-likes" aria-label="좋아요 ' + likeCnt(x) + '개">♥ ' + likeCnt(x) + '</span></div>' +
+          '<p class="home-course-meta">' + esc(x.author) + '님 · ' + courseMeta(x) + '</p>' +
+          '<div class="home-course-route"><span class="home-course-route-text">' + esc(routeText(x)) + '</span></div></div></div>').join('') + '</section>';
     }
     box.innerHTML = h;
   }
@@ -944,8 +1024,11 @@
       '<p class="para">' + (ctx
         ? '“' + esc(ctx.title) + '” 코스는 어떠셨나요? '
         : '이 앱을 쓰기 전에 다녀온 곳도 괜찮아요. ') +
-      '분위기 · 공간·시설 · 책·큐레이션에서 각각 ' + pickRule + '씩 골라 주세요. 한 줄 후기는 쓰지 않아도 괜찮아요.</p>' +
+      '책방에서의 경험을 남겨 주세요.</p>' +
       '<form id="reviewForm" novalidate>' +
+      '<h3 class="section first">후기 <small class="muted">(선택)</small></h3>' +
+      '<textarea class="inputarea" id="reviewComment" maxlength="80" placeholder="책방에서 느낀 점을 자유롭게 적어 주세요" aria-label="후기 (선택)"></textarea><div class="counter" id="rcount">0/80</div>' +
+      '<p class="para">분위기 · 공간·시설 · 책·큐레이션에서 각각 ' + pickRule + '씩 골라 주세요. 선택한 키워드는 책방 탐색 필터 및 책방 후기 키워드에 반영돼요.</p>' +
       REVIEW_GROUPS.map((g, i) =>
         '<div id="rgroup' + i + '">' +
         '<h3 class="section section-row' + (i ? '' : ' first') + '"><span>' + esc(g.label) + ' <small class="muted">(필수 · ' + pickRule + ')</small></span>' +
@@ -953,8 +1036,6 @@
         '<div class="chips" role="group" aria-label="' + esc(g.label) + '">' +
         g.options.map((o) => '<label class="chk"><input type="checkbox" name="rtag" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>').join('') +
         '</div><p class="field-err" id="rerr' + i + '" role="alert" hidden></p></div>').join('') +
-      '<h3 class="section">한 줄 후기 <small class="muted">(선택)</small></h3>' +
-      '<textarea class="inputarea" id="reviewComment" maxlength="80" placeholder="하고 싶은 말이 있다면 적어 주세요" aria-label="한 줄 후기 (선택)"></textarea><div class="counter" id="rcount">0/80</div>' +
       '<div class="sticky"><button type="submit" class="btn">후기 등록</button></div></form>';
     $('[data-screen="reviews"]').classList.add('has-sticky');
     syncReviewGroups();
@@ -1042,10 +1123,10 @@
     const head = rs.length
       ? add + '<h3 class="section">남긴 후기 ' + rs.length + '건</h3>' + rs.slice().reverse().map((r) => {
           const s = getStore(r.bookstoreId);
-          return '<div class="card"><button type="button" class="card-title" data-action="openDetail" data-id="' + s.id + '">' + esc(s.title) + ' <span aria-hidden="true">〉</span></button> <small class="muted">' + esc(r.date) + ' 작성</small>' +
+          return '<div class="card"><div class="home-course-top"><button type="button" class="card-title" data-action="openDetail" data-id="' + s.id + '">' + esc(s.title) + ' <span aria-hidden="true">〉</span></button><div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="후기 삭제" title="삭제" data-action="delReview" data-id="' + esc(r.reviewId) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div></div><small class="muted">' + esc(r.date) + ' 작성</small>' +
             (r.tags.length ? '<div class="chips mini">' + r.tags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' : '') +
             (r.comment ? '<p class="para">“' + esc(r.comment) + '”</p>' : '') +
-            '<div class="card-acts"><button type="button" class="btn light sm" data-action="delReview" data-id="' + esc(r.reviewId) + '">삭제</button></div></div>';
+            '</div>';
         }).join('')
       : '<div class="state"><div class="icon">✎</div><h3>아직 남긴 후기가 없어요</h3><p>이 앱을 쓰기 전에 다녀온 책방도 괜찮아요.<br>분류마다 1~3개씩 눌러 체크만으로 후기를 남길 수 있어요.</p></div>' + add;
     return head + legacyVisitsHTML();
@@ -1078,37 +1159,40 @@
   }
   /* 코스 제목: 누르면 코스 정보(지도·요약)가 열려요 */
   function courseTitleHTML(x) {
-    return '<button type="button" class="card-title" data-action="openCourse" data-id="' + x.id + '" data-mode="map">' + esc(x.title) + ' <span aria-hidden="true">〉</span></button>';
+    return '<button type="button" class="card-title home-course-title" data-action="openCourse" data-id="' + x.id + '" data-mode="map"><span class="home-course-name">' + esc(x.title) + '</span><span class="home-course-arrow" aria-hidden="true">〉</span></button>';
   }
   /* 저장한 코스 카드 (코스 허브·나의 책방 공용) */
   function courseCardHTML(x) {
-    const badge = x.from
-      ? '<span class="badge">' + esc(x.from) + '님의 코스</span>'
-      : '<span class="badge' + (x.visibility === 'public' ? ' on' : '') + '">' + (x.visibility === 'public' ? '공개' : '비공개') + '</span>';
+    const isPublic = x.visibility === 'public';
+    const visibility = x.srcId || x.from
+      ? '<span class="badge">' + esc(x.from || '다른 사용자') + '님의 코스</span>'
+      : '<button type="button" class="saved-vis-toggle" role="switch" aria-checked="' + isPublic + '" aria-label="코스 공개 여부" data-action="toggleVis" data-id="' + esc(x.id) + '"><span class="' + (!isPublic ? 'selected' : '') + '">비공개</span><span class="' + (isPublic ? 'selected' : '') + '">공개</span></button>';
     const reviewBtn = !getStore(x.bookstoreId) ? ''
       : hasReview(x.bookstoreId)
-        ? '<button type="button" class="btn light sm" disabled>후기 작성 ✓</button>'
-        : '<button type="button" class="btn sm" data-action="reviewFor" data-id="' + x.bookstoreId + '" data-course="' + x.id + '">후기 쓰기</button>';
-    return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content">' + courseTitleHTML(x) + badge +
-      '<p class="para">' + courseMeta(x) + '<br>' + esc(routeText(x)) + '<br><span class="muted">' + esc(x.createdAt) + ' 저장</span></p>' +
-      '<div class="card-acts">' + reviewBtn + '<button type="button" class="btn light sm" data-action="openCourse" data-id="' + x.id + '" data-mode="edit">편집</button>' +
-      (x.srcId ? '' : '<button type="button" class="btn light sm" data-action="toggleVis" data-id="' + x.id + '">' + (x.visibility === 'public' ? '비공개로 전환' : '공개로 전환') + '</button>') +
-      '<button type="button" class="btn light sm" data-action="delCourse" data-id="' + x.id + '">삭제</button></div></div></div>';
+        ? '<button type="button" class="btn light sm saved-review-btn" disabled>후기 작성 ✓</button>'
+        : '<button type="button" class="btn sm saved-review-btn" data-action="reviewFor" data-id="' + x.bookstoreId + '" data-course="' + x.id + '">후기 쓰기</button>';
+    const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+    const deleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>';
+    const tools = '<div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="코스 편집" title="편집" data-action="openCourse" data-id="' + esc(x.id) + '" data-mode="edit">' + editIcon + '</button><button type="button" class="saved-course-icon" aria-label="코스 삭제" title="삭제" data-action="delCourse" data-id="' + esc(x.id) + '">' + deleteIcon + '</button></div>';
+    return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content"><div class="home-course-top">' + courseTitleHTML(x) + tools + '</div>' +
+      '<p class="home-course-meta">' + courseMeta(x) + '</p><div class="home-course-route"><span class="home-course-route-text">' + esc(routeText(x)) + '</span></div><p class="home-course-meta">' + esc(x.createdAt) + ' 저장</p>' +
+      '<div class="card-acts saved-course-actions">' + reviewBtn + visibility + '</div></div></div>';
   }
+
   /* 공개 범위 선택 (다른 사람의 코스를 담은 경우엔 표시하지 않음) */
   function visHTML(c) {
     if (c.srcId) return '';
     const v = c.visibility === 'public' ? 'public' : 'private';
     return '<h3 class="section">코스 공개 설정</h3>' +
-      '<div class="choices">' + [['private', '비공개'], ['public', '공개']].map((x) =>
-        '<button type="button" class="' + (v === x[0] ? 'active' : '') + '" data-action="setVis" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<label class="chk"><input type="checkbox" data-action="setVis" data-v="' + (v === 'public' ? 'private' : 'public') + '"' + (v === 'public' ? ' checked' : '') + '> <span>다른 사용자에게 코스 공개하기</span></label>' +
       '<p class="para">' + (v === 'public' ? '저장하면 전체 코스 목록에 올라가 다른 사용자도 볼 수 있어요.' : '나만 볼 수 있어요. 저장한 코스에서 언제든 공개로 바꿀 수 있어요.') + '</p>';
   }
   /* 전체 코스 = 다른 사용자가 공유한 코스 + 내가 공개로 저장한 코스 */
   function allCourseList(saved) {
-    const mine = saved.filter((x) => x.visibility === 'public' && !x.srcId)
-      .map((x) => Object.assign({}, x, { author: '나', mine: true, likes: 0 }));
-    return state.shared.concat(mine).filter((x) => getStore(x.bookstoreId));
+    return sharedList().map(x => {
+      const own = saved.find(c => c.publicId === x.id && !c.srcId);
+      return own ? {...x, ...own, author:x.author, mine:true, likes:0} : x;
+    }).filter(x => getStore(x.bookstoreId));
   }
   /* 전체 코스: 책방 탐색처럼 서점 검색 아래에 필터 칩(지역 · 산책 포함 · 산책 시간 · 체류 시간) */
   const CF_GROUPS = [
@@ -1181,7 +1265,7 @@
     const saved = db.get(KEY.courses, []);
     const base = allCourseList(saved);
     const list = base.filter((x) => matchCourseFilter(x));
-    const cnt = (x) => x.likes + (liked.includes(x.id) ? 1 : 0);
+    const cnt = countLikes;
     const byTitle = (a, b) => String(a.title).localeCompare(String(b.title), 'ko');
     list.sort(state.psort === 'new'
       ? (a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || cnt(b) - cnt(a) || byTitle(a, b)
@@ -1203,9 +1287,9 @@
           ? '<button type="button" class="btn light sm" data-action="toggleVis" data-id="' + x.id + '">비공개로 전환</button>'
           : '<button type="button" class="btn light sm" data-action="takeCourse" data-id="' + x.id + '" aria-pressed="' + taken + '"' + (taken ? ' title="다시 누르면 내 코스에서 빼요"' : '') + '>' + (taken ? '담음 ✓' : '내 코스로 담기') + '</button>' +
             '<button type="button" class="btn light sm" data-action="likeCourse" data-id="' + x.id + '" aria-pressed="' + liked.includes(x.id) + '" aria-label="좋아요">' + (liked.includes(x.id) ? '♥ ' : '♡ ') + cnt(x) + '</button>';
-        return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content">' + courseTitleHTML(x) + (x.mine ? '<span class="badge on">내 코스</span>' : '') +
-          '<p class="para">' + esc(x.author) + '님 · ' + courseMeta(x) + '<br>' + esc(routeText(x)) +
-          (x.desc ? '<br><span class="muted">' + esc(x.desc) + '</span>' : '') + '</p>' +
+        return '<div class="card course-with-thumb">' + courseThumbHTML(x) + '<div class="course-card-content">' + '<div class="home-course-top">' + courseTitleHTML(x) + '</div>' + (x.mine ? '<span class="badge on">내 코스</span>' : '') +
+          '<p class="home-course-meta">' + esc(x.author) + '님 · ' + courseMeta(x) + '</p><div class="home-course-route"><span class="home-course-route-text">' + esc(routeText(x)) + '</span></div>' +
+          (x.desc ? '<p class="home-course-meta">' + esc(x.desc) + '</p>' : '') +
           '<div class="card-acts">' + acts + '</div></div></div>';
       }).join('');
   }
@@ -1296,19 +1380,37 @@
     if (!o) return null;
     return { key: key, isStore: isStore, name: isStore ? o.title : o.name, coords: o.coordinates, kind: isStore ? 'store' : o.type };
   }
-  function nearest(from, type, excludeKeys) {
-    return state.places
-      .filter((p) => p.type === type && !excludeKeys.includes('P:' + p.id))
-      .sort((a, b) => dist(from, a.coordinates) - dist(from, b.coordinates))[0];
+  const searchRadius = (c) => Math.min(1500, Math.max(500, (c.includeWalk ? c.walkMinutes : 20) * 50));
+  async function searchNearby(c) {
+    const store = getStore(c.storeId), radius = searchRadius(c);
+    if (!store || !Array.isArray(store.coordinates)) throw new Error('책방 좌표 없음');
+    const [lat, lng] = store.coordinates;
+    const { data: sessionData, error: sessionError } = await supa.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error('로그인 세션 없음');
+    const { data, error } = await supa.functions.invoke('search-nearby', {
+      body: { lat, lng, radius }, headers: { Authorization: 'Bearer ' + sessionData.session.access_token }
+    });
+    if (error) {
+      let detail = '';
+      try { detail = await error.context.json().then(x => x.error || ''); } catch {}
+      throw new Error(detail || error.message);
+    }
+    if (!Array.isArray(data?.places)) throw new Error(data?.error || '잘못된 검색 응답');
+    const list = data.places.filter(p => p.id && p.name && Number.isFinite(p.lat) && Number.isFinite(p.lng) && ['walk','rest'].includes(p.type))
+      .map(p => ({ id: String(p.id), name: String(p.name), type: p.type, coordinates: [p.lat, p.lng], address: p.address || '' }))
+      .filter(p => dist(store.coordinates, p.coordinates) <= radius)
+      .sort((a,b) => dist(store.coordinates,a.coordinates)-dist(store.coordinates,b.coordinates));
+    if (state.course !== c) return [];
+    for (const p of list) nearbyPlaces.set(p.id,p);
+    c.nearbyNotice = data.partial ? '일부 주변 장소 검색에 실패했어요. 검색된 장소만 표시해요.' : list.length ? '' : '검색 범위 내에 추천할 장소가 없어요.';
+    return list;
   }
   function buildOrder() {
     const c = state.course;
-    const s = getStore(c.storeId);
-    const order = ['S:' + s.id];
-    if (c.includeWalk) { const w = nearest(s.coordinates, 'walk', order); if (w) order.push('P:' + w.id); }
-    const r = nearest(s.coordinates, 'rest', order);
-    if (r) order.push('P:' + r.id);
-    c.order = order;
+    c.order = ['S:' + c.storeId];
+  }
+  function coursePlaceData(c) {
+    return c.order.filter(k => k.startsWith('P:')).map(k => getPlace(k.slice(2))).filter(p => p && p.id.startsWith('kakao-'));
   }
   function courseStats() {
     const c = state.course;
@@ -1338,18 +1440,19 @@
   }
   function courseMapSlotHTML(items) {
     return items.some((it) => Array.isArray(it.coords))
-      ? '<div class="detail-map-slot" id="courseMap" role="region" aria-label="코스 지도"><span>지도를 불러오는 중이에요</span></div>'
+      ? '<div class="detail-map-slot" id="courseMap-' + current + '" role="region" aria-label="코스 지도"><span>지도를 불러오는 중이에요</span></div>'
       : '<div class="detail-map-slot" role="region" aria-label="코스 지도"><span>지도를 표시할 수 없어요</span><small>이 코스에는 위치 좌표 정보가 없어요</small></div>';
   }
   function mountCourseMap(items) {
-    const slot = $('#courseMap');
+    const screen = current;
+    const slot = $('[data-screen="' + screen + '"] #courseMap-' + screen);
     if (!slot || !items.some((it) => Array.isArray(it.coords))) return;
     const showError = () => {
       if (slot.isConnected && !slot.classList.contains('is-live')) slot.innerHTML = '<span>지도를 불러오지 못했어요</span><small>인터넷 연결을 확인한 뒤 다시 열어 주세요</small>';
     };
     loadLeaflet().then((L) => {
       /* 불러오는 사이 다른 화면으로 넘어갔거나 화면이 다시 그려졌다면 그리지 않아요 */
-      if (!slot.isConnected || current !== 'map') return;
+      if (!slot.isConnected || current !== screen || !['map', 'edit'].includes(screen)) return;
       disposeCourseMap();
       slot.innerHTML = '';
       slot.classList.add('is-live');
@@ -1382,7 +1485,7 @@
     let html = '';
     if (k === 'shared') html = btn('saveAsNew', '새 코스로 저장하기');
     else if (k === 'own') html = '<div class="btn-row">' + btn('saveCourse', '저장하기') + btn('saveAsNew', '새 코스로 저장하기', true) + '</div>';
-    else html = btn('saveCourse', withEdit ? '현재 코스 저장' : '코스 저장하기');
+    else html = btn('saveCourse', '현재 코스 저장');
     if (withEdit) html += btn('editCourse', '코스 편집', true);
     return '<div class="sticky">' + html + '</div>';
   }
@@ -1425,7 +1528,7 @@
     const st = courseStats();
     box.innerHTML =
       '<div class="map-main">' + courseHeadHTML(c) +
-      courseMapSlotHTML(st.items) +
+      courseMapSlotHTML(st.items) + (c.nearbyNotice ? '<p class="para muted">' + esc(c.nearbyNotice) + '</p>' : '') +
       '<h3 class="section">코스 요약</h3>' +
       st.items.map((it, i) => '<div class="route"><span class="name">' + (i + 1) + '. ' + esc(it.name) + '</span><small>' + itemLabel(it, st) + '</small></div>').join('') +
       '<p class="para">예상 도보 시간: ' + (st.moveMin ? '약 ' + fmtMin(st.moveMin) + ' (직선거리 기준 추정)' : '표시할 값이 없어요') + '<br>총 소요시간: ' +
@@ -1443,6 +1546,7 @@
       '<div class="nudge-acts"><button type="button" class="btn sm" data-action="reviewFor" data-id="' + c.storeId + '" data-course="' + (c.id || c.srcId) + '">후기 쓰기</button></div></div>';
   }
   function renderEdit() {
+    disposeCourseMap();
     const box = $('#editBody');
     if (!needReady(box)) return;
     const c = state.course;
@@ -1451,6 +1555,7 @@
     const st = courseStats();
     const n = st.items.length;
     box.innerHTML =
+      courseMapSlotHTML(st.items) + (c.nearbyNotice ? '<p class="para muted">' + esc(c.nearbyNotice) + '</p>' : '') +
       '<h3 class="section first">장소 목록 · 순서 변경</h3>' +
       st.items.map((it, i) =>
         '<div class="route"><span class="name">' + (i + 1) + '. ' + esc(it.name) + '<br><small>' + (it.isStore ? '기준 책방 · ' : '') + itemLabel(it, st) + '</small></span>' +
@@ -1463,12 +1568,13 @@
       visHTML(c) +
       saveButtonsHTML(c, false);
     $('[data-screen="edit"]').classList.add('has-sticky');
+    mountCourseMap(st.items);
   }
   /* 코스 저장
      - 기본: 새 코스는 추가하고, 내가 만든 코스는 덮어써요 (Ctrl+S)
      - opts.asNew: 항상 새 코스로 따로 저장해요 (Ctrl+Shift+S) — 이름·공개 여부는 opts로 받아요.
        새 코스에는 원본 작성자 표시(srcId·from)를 붙이지 않아서 '공개/비공개' 코스로 보여요. */
-  function saveCourse(opts) {
+  async function saveCourse(opts) {
     opts = opts || {};
     const c = state.course;
     const s = getStore(c.storeId);
@@ -1479,7 +1585,7 @@
     const all = db.get(KEY.courses, []);
     let id = c.id;
     if (opts.asNew || !id) {
-      id = 'c' + Date.now();
+      id = crypto.randomUUID();
       while (all.some((x) => x.id === id)) id += 'x';
     }
     const rawTitle = opts.asNew ? opts.title : c.title;
@@ -1488,22 +1594,25 @@
       id: id,
       title: String(rawTitle || '').trim() || defaultCourseTitle(c),
       bookstoreId: s.id, includeWalk: c.includeWalk, walkMinutes: c.walkMinutes,
-      readingMinutes: c.readingMinutes, order: c.order.slice(), createdAt: todayStr(),
+      readingMinutes: c.readingMinutes, order: c.order.slice(), places: coursePlaceData(c), createdAt: todayStr(),
       visibility: vis === 'public' ? 'public' : 'private'
     };
     const prevRec = all.find((x) => x.id === rec.id);
     if (prevRec && prevRec.nudgeOff) rec.nudgeOff = true;
+    if (prevRec?.srcId && !opts.asNew) { rec.srcId=prevRec.srcId; rec.from=prevRec.from; rec.visibility='private'; }
+    if (!rec.srcId && rec.visibility === 'public') rec.publicId = prevRec?.publicId || crypto.randomUUID();
+    else if (prevRec?.publicId) rec.publicId=prevRec.publicId;
     const i = all.findIndex((x) => x.id === rec.id);
     if (i >= 0) all[i] = rec; else all.push(rec);
-    db.set(KEY.courses, all);
+    if (!await db.set(KEY.courses, all)) return;
     /* 저장한 코스가 지금 코스가 돼요 — 저장 후 뒤로 가도 '내 코스' 버튼(저장하기·새 코스로 저장하기)이 보여요 */
     c.id = rec.id;
     c.title = rec.title;
     c.visibility = rec.visibility;
     if (opts.asNew) { delete c.srcId; delete c.from; }
-    state.lastCourseTitle = rec.title;
-    state.lastCourseVis = rec.visibility;
-    go('done-course');
+    state.tab = 'courses';
+    go('my', { reset: true });
+    toast('저장 완료!');
   }
   /* 저장한 코스를 고쳐서 새 코스로 저장할 때 이름을 그대로 두면 원래 코스와 헷갈리니까 '기존 코스 이름 수정'으로 */
   function copyTitle(c) {
@@ -1532,26 +1641,24 @@
       '<button type="submit" class="btn">저장</button></div></div>' +
       '</form>');
   }
-  function renderDoneCourse() {
-    $('#doneCourseBody').innerHTML =
-      '<div class="state"><div class="icon">✓</div><h3>나만의 코스를 저장했어요</h3><p>' + esc(state.lastCourseTitle || '') + '<br>' + (state.lastCourseVis === 'public' ? '공개 코스로 저장했어요. 전체 코스 목록에서 볼 수 있어요.' : '저장한 코스에서 다시 열 수 있어요.') + '</p></div>' +
-      '<button type="button" class="btn" data-action="goCourseSaved">저장한 코스 확인하기</button>' +
-      '<button type="button" class="btn light" data-nav="home">홈으로 돌아가기</button>';
-  }
   function pickStoreSheet() {
     const favIds = favorites();
     const list = state.stores.slice().sort((a, b) => (favIds.includes(b.id) ? 1 : 0) - (favIds.includes(a.id) ? 1 : 0) || a.title.localeCompare(b.title, 'ko'));
     openSheet('책방 선택', list.map((s) =>
       '<button type="button" class="opt-btn" data-action="chooseStore" data-id="' + s.id + '"><span>' + (favIds.includes(s.id) ? '★ ' : '') + esc(s.title) + '</span><small>' + esc(s.district) + '</small></button>').join(''));
   }
-  function addPlaceSheet() {
-    const c = state.course;
-    const s = getStore(c.storeId);
-    const list = state.places.filter((p) => !c.order.includes('P:' + p.id))
-      .sort((a, b) => dist(s.coordinates, a.coordinates) - dist(s.coordinates, b.coordinates)).slice(0, 8);
-    openSheet('주변 장소 추가', list.length ? list.map((p) =>
-      '<button type="button" class="opt-btn" data-action="chooseAddPlace" data-id="' + p.id + '"><span>' + esc(p.name) + ' <small>' + (p.type === 'walk' ? '산책' : '휴식') + '</small></span><small>' + (dist(s.coordinates, p.coordinates) / 1000).toFixed(1) + 'km</small></button>').join('')
-      : '<p class="para muted">추가할 수 있는 장소가 없어요.</p>');
+  async function addPlaceSheet() {
+    const c = state.course, s = getStore(c.storeId);
+    openSheet('주변 장소 추가', '<p class="para muted">주변 장소 검색 중…</p>');
+    try {
+      const list = (await searchNearby(c)).filter(p => !c.order.includes('P:' + p.id) && (c.includeWalk || p.type !== 'walk')).slice(0, 15);
+      if (state.course !== c || current !== 'edit' || $('#sheetWrap').hidden) return;
+      openSheet('주변 장소 추가', (c.nearbyNotice ? '<p class="para muted">' + esc(c.nearbyNotice) + '</p>' : '') + (list.length ? list.map(p =>
+        '<button type="button" class="opt-btn" data-action="chooseAddPlace" data-id="' + esc(p.id) + '"><span>' + esc(p.name) + ' <small>' + (p.type === 'walk' ? '산책' : '휴식') + '</small></span><small>' + Math.round(dist(s.coordinates,p.coordinates)) + 'm</small></button>').join('') : '<p class="para muted">추가할 수 있는 장소가 없어요.</p>'));
+    } catch (err) {
+      console.error('Nearby search failed', err);
+      if (state.course === c && current === 'edit' && !$('#sheetWrap').hidden) openSheet('주변 장소 추가', '<p class="para muted">주변 장소 검색에 실패했어요. 다시 시도해 주세요.</p>');
+    }
   }
 
   /* ---------- 취향 ---------- */
@@ -1782,7 +1889,9 @@
     setTheme(el) {
       const v = el.dataset.v;
       if (v !== 'light' && v !== 'dark') return;
-      db.set(KEY.settings, Object.assign(settings(), { theme: v }));
+      const next = Object.assign(settings(), { theme: v });
+      try { localStorage.setItem(KEY.settings, JSON.stringify(next)); } catch {}
+      if (currentUser) db.set(KEY.settings, next);
       applySettings(); refreshMenu();
       /* 메뉴를 다시 그리면 포커스가 사라지므로 방금 누른 버튼으로 되돌려 둠 */
       const b = $('#sheetBody [data-action="setTheme"][data-v="' + v + '"]');
@@ -1848,7 +1957,7 @@
     loadMore() { state.visible += PAGE; renderList(); },
     openDetail(el) { closeSheet(); showDetail(el.dataset.id); },
     openReviews() { state.reviewStoreId = state.currentId; state.reviewCtx = null; go('reviews'); },
-    /* 책방 상세의 '책방 정보 / 줄글 후기' 탭 전환 — 다시 그린 뒤에도 키보드 포커스는 누른 탭에 둬요 */
+    /* 책방 상세의 '책방 정보 / 후기' 탭 전환 — 다시 그린 뒤에도 키보드 포커스는 누른 탭에 둬요 */
     detailTab(el) {
       state.dtab = el.dataset.tab === 'comments' ? 'comments' : 'info';
       renderDetail();
@@ -1861,7 +1970,7 @@
       if (!getStore(id)) return;
       closeSheet();
       const cid = el.dataset.course;
-      const cs = cid ? (db.get(KEY.courses, []).find((c) => c.id === cid) || state.shared.find((c) => c.id === cid)) : null;
+      const cs = cid ? (db.get(KEY.courses, []).find((c) => c.id === cid) || sharedList().find((c) => c.id === cid)) : null;
       state.reviewStoreId = id;
       state.reviewCtx = cs ? { courseId: cid, title: cs.title } : null;
       go('reviews');
@@ -1886,7 +1995,7 @@
     copyAddr(el) { const s = getStore(el.dataset.id); if (s) copyText(s.address); },
     startCourse(el) { startCourse(el.dataset.id); },
     goMyFav() { state.tab = 'fav'; go('my'); },
-    goCourseSaved() { state.ctab = 'saved'; go('course', { reset: true }); },
+    goPopularCourses() { state.ctab = 'all'; state.cf = blankCF(); state.cfPreset = null; state.cfPending = false; state.psort = 'likes'; go('course', { reset: true }); },
     courseTab(el) { state.ctab = el.dataset.tab; renderCourseHub(); },
     openCF(el) { openCF(el.dataset.key); },
     applyCF(el) {
@@ -1916,13 +2025,13 @@
       else if (k === 'readMin') f.readMins = f.readMins.filter((m) => String(m) !== v);
       renderCourseHub();
     },
-    likeCourse(el) {
+    async likeCourse(el) {
       const id = el.dataset.id, l = db.get(KEY.likes, []);
       db.set(KEY.likes, l.includes(id) ? l.filter((x) => x !== id) : l.concat(id));
-      renderCourseHub();
+      await refreshPublicScreen();
     },
     takeCourse(el) {
-      const x = state.shared.find((c) => c.id === el.dataset.id);
+      const x = sharedList().find((c) => c.id === el.dataset.id);
       if (!x) return;
       const all = db.get(KEY.courses, []);
       const had = all.findIndex((c) => c.srcId === x.id);
@@ -1936,18 +2045,19 @@
       }
       all.push({
         id: 'c' + Date.now(), title: x.title, bookstoreId: x.bookstoreId, includeWalk: x.includeWalk, walkMinutes: x.walkMinutes,
-        readingMinutes: x.readingMinutes, order: x.order.slice(), createdAt: todayStr(), visibility: 'private', srcId: x.id, from: x.author
+        readingMinutes: x.readingMinutes, order: x.order.slice(), places: structuredClone(x.places || []), createdAt: todayStr(), visibility: 'private', srcId: x.id, from: x.author
       });
       db.set(KEY.courses, all);
       current === 'map' ? renderMap() : renderCourseHub();
       toast('내 코스에 담았어요.');
     },
-    toggleVis(el) {
+    async toggleVis(el) {
       const all = db.get(KEY.courses, []);
       const x = all.find((c) => c.id === el.dataset.id);
       if (!x || x.srcId) return;
       x.visibility = x.visibility === 'public' ? 'private' : 'public';
-      db.set(KEY.courses, all);
+      if (x.visibility === 'public' && !x.publicId) x.publicId = crypto.randomUUID();
+      if (!await db.set(KEY.courses, all)) return;
       renderScreen(current);
       toast(x.visibility === 'public' ? '공개 코스로 바꿨어요. 전체 코스에 표시돼요.' : '비공개로 바꿨어요.');
     },
@@ -1975,7 +2085,7 @@
     openCourse(el) {
       /* 내 저장 코스 → 없으면 다른 사용자가 공유한 코스(사본으로 열림) */
       const own = db.get(KEY.courses, []).find((c) => c.id === el.dataset.id);
-      const x = own || state.shared.find((c) => c.id === el.dataset.id);
+      const x = own || sharedList().find((c) => c.id === el.dataset.id);
       if (!x) return;
       state.course = {
         id: own ? x.id : null, title: x.title || '', storeId: x.bookstoreId, includeWalk: x.includeWalk, walkMinutes: x.walkMinutes,
@@ -1988,8 +2098,8 @@
     },
     delCourse(el) {
       const id = el.dataset.id;
-      confirmSheet('코스 삭제', '이 저장 코스를 삭제할까요?', '삭제', () => {
-        db.set(KEY.courses, db.get(KEY.courses, []).filter((x) => x.id !== id));
+      confirmSheet('코스 삭제', '이 저장 코스를 삭제할까요?', '삭제', async () => {
+        if (!await db.set(KEY.courses, db.get(KEY.courses, []).filter((x) => x.id !== id))) return;
         renderScreen(current); toast('코스를 삭제했어요.');
       });
     },
@@ -2004,7 +2114,27 @@
     setWalkOn(el) { state.course.includeWalk = el.dataset.v === 'true'; renderSetup(); },
     setWalkMin(el) { state.course.walkMinutes = Number(el.dataset.v); renderSetup(); },
     setReadMin(el) { state.course.readingMinutes = Number(el.dataset.v); renderSetup(); },
-    makeCourse() { state.course.order = []; go('map'); },
+    async makeCourse(el) {
+      const c = state.course;
+      if (c.searching) return;
+      c.searching = true; el.disabled = true; el.textContent = '주변 장소 검색 중…';
+      c.nearbyNotice = '';
+      try {
+        const list = await searchNearby(c);
+        if (state.course !== c || current !== 'course-setup') return;
+        buildOrder();
+        const walk = c.includeWalk && list.find(p => p.type === 'walk');
+        const rest = list.find(p => p.type === 'rest');
+        if (walk) c.order.push('P:' + walk.id);
+        if (rest) c.order.push('P:' + rest.id);
+        if (!c.nearbyNotice && (!rest || (c.includeWalk && !walk))) c.nearbyNotice = '일부 유형의 주변 장소를 찾지 못했어요. 코스 편집에서 다시 검색할 수 있어요.';
+      } catch (err) {
+        console.error('Nearby search failed', err);
+        if (state.course !== c || current !== 'course-setup') return;
+        buildOrder(); c.nearbyNotice = '주변 장소 검색에 실패했어요. 코스 편집에서 다시 검색할 수 있어요.';
+      } finally { c.searching = false; el.disabled = false; el.textContent = '지도에서 코스 확인하기'; }
+      if (state.course === c && current === 'course-setup') go('edit');
+    },
     editCourse() { go('edit'); },
     moveItem(el) {
       const i = Number(el.dataset.i), d = Number(el.dataset.d), o = state.course.order;
@@ -2156,6 +2286,7 @@
   (async () => {
     try { const {data,error}=await supa.auth.getUser();if(error)console.warn(error);await loadPrivate(data?.user||null); }
     catch(err){console.error('Supabase initialization:',err);toast('DB 연결을 확인해 주세요.');}
+    await refreshPublic().catch(console.error);
     applySettings();go('home',{reset:true});load();loadHomeNews();
   })();
 })();
