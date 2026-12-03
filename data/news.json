@@ -1,6 +1,27 @@
 {
-  "updatedAt": "2026-12-02T10:12:02+09:00",
+  "updatedAt": "2026-12-03T10:36:46+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "\"숏폼이요? 우린 책 봐요\"…서점은 살아 있다",
+      "source": "뉴시스",
+      "date": "2026-12-03",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBoVmRXQWhpeC1hMUExQ1hPUmoyZnAwUVFfamsyTDJjYVFhTDZITmRWOUQtd0ROejNmRkQxNVIybjBWcnpLZU5KakpnMTdRb0k1MWNjZlZjRGZUaGdLRDd2RtIBeEFVX3lxTE94dGVpXzcwVnZEbjgxYTRkM18wSDdCQ1NZNmh6Z3ZiZzRLTnNWWUtrX1FvcERacm9Dak1xWXp4Y3M4azBmbW8wSnptQ1ROa21pcVpWR254WDhqU0xoNUstMzBKRjhjU1A4dmtsTl85SG94b0VmX2FjTg?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "울주복지재단, 지역 독립서점과 손잡고 '2026년 독서경영 활성화' 마무리",
+      "source": "경상일보",
+      "date": "2026-12-03",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9feXhzemJxSmxvU0tnekZ5amM2TVkwVUYzZ3pVc215bXJzallUM0l5SGhzTU02R21LLXQ2R0FONDRtTS1JT3dxMFdkUVo1Y09YczJHYnBZMnc5MmljdlZyYWJLZ2RFeUVfRFdBNw?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "청양초, 지역서점과 함께하는 특수학생 진로교육 실시",
+      "source": "엠뉴스",
+      "date": "2026-12-02",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5GUHdEVmlBRjF5RE1Qa01EVVVnZEdwYUNVSEhPdHdsZy1LQXNVUUEzWFhwS3ROVzVTTDNVLVNra0VmYk1mVjRjcHYtN0ZIQV9TMWVscE1oYU9KZ1lFZXAycGVDdG4wZw?oc=5"
+    },
     {
       "type": "event",
       "title": "수성구청소년수련관 방과후아카데미 ‘바람개비’, 동네 책방 나들이로 독서·환경 체험 진행",
@@ -9,32 +30,11 @@
       "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE0tU1ZueWRDN0EweldCeXUxRUZOMjdfT0tyNElqdjNGU25LNURiMDdaNFhScXpCQldPOEJtQkppbVdNZGxxNVN6OHY4a3dxa1lMbUhyMXB2Q0I3bHpVT2JzZHA5cWN3Qkx0MHpB?oc=5"
     },
     {
-      "type": "news",
-      "title": "20대 시선으로 재해석한 서점 문화…영풍문고, 대학생 서포터즈 ‘YP큐레이터’ 1기 마침표",
-      "source": "더페어",
-      "date": "2026-12-01",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5Sd0c5aGE0YndXU3NFTzRkbldYN0FERnNJaGk2VmFZSmdaQy1hZjlrRjJMSnY3OHczY1V5YmJIeWcyYnhVZDdFcUNCbWYtcXk3M21TVlNwcFdSWXBoOE0wN25oZFBwa0hVZGRPM3dkWlfSAXRBVV95cUxNODVMMC1QbDhVT3pXRmVnZl9VS0tqbEExbmpNdUlja04ydnF6bndNRnZITEUwUU5JaXlGWkFKS05SY0pvTjVHeGp0bTg0dzBfcEhNZUZKWDd3OTUxWTVYbFYyT0l0d2x3SmN2VV9UeFB2c2h3WQ?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "‘책방 짙은:’, 2026 길 위의 인문학 마무리",
-      "source": "새한일보",
-      "date": "2026-12-01",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5TZEt4ekpKOXZvLUtleUF5amtuNnJvUFExdzg4WFlQNnJybmVEVU16T1cxS1RpQlJMZ1dmU05ubGt0S1lfWFpzRmphYm9hUlgzZkF4ejJLNWxPeFV6aWVlVjg4ckE4TDRMLXfSAWpBVV95cUxOU2RLeHpKSjl2by1LZXlBeWprbjZyb1BRMXc4OFhZUDZycm5lRFVNek9XMUtUaUJSTGdXZlNObmxrdEtZX1hac0ZqYWJvYVJYM2ZBeHoySzVsT3hVemllZVY4OHJBOEw0TC13?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "Show GN: 온라인 LP카페·독립서점 - 실제 동네 가게를 옮긴 3D 공간에서 판 골라 같이 듣기",
-      "source": "GeekNews",
-      "date": "2026-11-30",
-      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9VZ3NrNU5BbS1YMnNsUFAtTUFsTnRNS1lNUzlVYlQyaGNTVWw2QmZpOUVPNEpWSGFIYkw3Uzd5RUhCblFFdUhIV2Q3aw?oc=5"
-    },
-    {
       "type": "event",
-      "title": "파주시 교하도서관, 지역서점과 함께 만드는 연말행사 > 뉴스",
-      "source": "더코리아",
-      "date": "2026-11-27",
-      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1FQkYwM0N2YW5kY1FGSEl1SUVFWEdpal8yeDc3OFB1aEhVZVBlYWZpVGZWSDhNc2plZXRvbHZKdlRqTTAzTm9tWTRFcw?oc=5"
+      "title": "파주시 교하도서관, 지역서점과 함께 만드는 연말행사",
+      "source": "뉴스뷰",
+      "date": "2026-11-26",
+      "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE05ZUQtRGVCZ3I0MXk0dnQ4VWVOMzlnN1RiZzNaN3R0YUlfVVdPTm05YVVlQXl3bWc2bW1va3FScmZxV2VaQ1ZYcQ?oc=5"
     }
   ]
 }
