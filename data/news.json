@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T08:50:00+09:00",
+  "updatedAt": "2026-12-06T14:49:09+09:00",
   "items": [
     {
       "type": "news",
@@ -16,6 +16,13 @@
       "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE9EQW9aRUkwaTJGVzRsdWkyX0VDOEE5MjhYTkt5NnhGdi1pUmpUVldrSkxzOG1tYzBTWFkyeFNjUm1vQklWREE?oc=5"
     },
     {
+      "type": "event",
+      "title": "중남미 뉴스 할리우드 판타지 주역부터 골목 책방과 미식 팝업까지, 12월 첫 주말 달구는 부에노스아이레스의 문화 축제",
+      "source": "뉴스케이",
+      "date": "2026-12-03",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9GOTBHajJibDY2NkgySGY2dHhtckFQcDFuSHNKR3M4Und0UUtYN0ZrRWJCVC0xN0Y3bzg5Qnl5bS1hSzExblBJOV9UMlZFc3p5SE56WFpSREpHdw?oc=5"
+    },
+    {
       "type": "news",
       "title": "\"숏폼이요? 우린 책 봐요\"…서점은 살아 있다",
       "source": "뉴시스",
@@ -28,13 +35,6 @@
       "source": "문화오늘",
       "date": "2026-11-30",
       "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8wU3FoMHFmaEJyV2ZfXzZpdVl1MTU4ODR1c1dwcm9BcDZoOXphOFVHcTRNMk54RjRMVWV0LXFJaW5kNXd5STlMdkdJLW1zREMyVlRrdUoyR0ZpdHhxbFYzSHFValF5ZkUw0gFsQVVfeXFMUEkzeGVZTXpWSnotdUhBMUZaNWNoUjh6RXVQbmJUUGxETERMUTdJVUozdTZMZEhMWE1Wd1ZCQzh0eW9XN0JZUVktNlhNd3VITjZROW5aczJKZWp6MjNBR09PVy0xNXlxYXNhdVl2?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "“책도 팔고 책방도 팝니다” 일일 체험비 내고 책방 사장 되다",
-      "source": "K-공감",
-      "date": "2026-11-27",
-      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPdkdoNHdnZ0Nsa3MzOEl1Z2hEZjRIWEF2UjZ4MjNHbmFjWThzYllQTTFTZWJfek1uNTc5QjRVbDZXUXdNOUFWMW9sLTZJWFNLX3g5VU1kM1FPc3NQejJmMEZrODdfbmgyOXVpZDVFRmUzV0d3U2RYLXhEdktfRGIzZmVTUW1XeVZnNnhYVzBOWW96U0RRRjRIOERSWUhYdGl3cl9YZk9LMmVpUjVrSUY5SHZ4a1YtT3Q5RXkyQjBFdFFBVkh1U0hpSA?oc=5"
     }
   ]
 }
