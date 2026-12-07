@@ -2,7 +2,7 @@
 
 - Project URL: `https://warkmnqytxyanztmnrrt.supabase.co`
 - Publishable key: `js/supabase-config.js`에 설정되어 있음 (공개용 키)
-- 기존 SQL Editor에서 생성한 7개 테이블과 RLS 정책을 사용함.
+- 기존 SQL Editor에서 생성한 개인 데이터 7개 테이블(`profiles`, `reviews`, `visits`, `saved_courses`, `course_likes`, `recent_views`, `user_settings`)과 공개 코스용 `public_courses`(총 8개), 각 RLS 정책을 사용함. `get_course_like_counts()`, `get_bookstore_review_stats()`, `get_bookstore_reviews()` RPC도 필요함.
 - Supabase → Authentication → Providers → Email 활성화 여부 확인.
 - 이메일 확인이 켜져 있다면 가입 후 메일의 확인 링크를 누르고 로그인해야 함.
 - Supabase → Authentication → URL Configuration에서 Site URL을 GitHub Pages 실제 URL로 설정하고 Redirect URLs에도 등록할 것.
@@ -11,7 +11,11 @@
 - 즐겨찾기만 `bookbangteum.fav.<사용자 UUID>` LocalStorage 키에 저장. 비회원은 guest 키.
 - Supabase Auth SDK는 로그인 토큰을 브라우저 저장소에 저장할 수 있음. 사용자 후기/코스 등 콘텐츠는 DB에만 저장.
 - 기타 개인 데이터는 메모리 캐시를 통해 화면에 표시되고 Supabase DB에 기록됨.
-- 리뷰는 현재 RLS상 작성자 본인에게만 보임. 공개 후기를 원하면 별도 정책 설계 필요.
-- 회원 탈퇴는 클라이언트에서 관리자 권한으로 삭제하지 않도록 막아 둠. 추후 서버 측 Edge Function 구현 필요.
-- 백업/복원은 현재 앱의 데이터 형식을 유지하며 DB에 기록할 수 있으므로 계정 로그인 상태에서만 사용 권장.
+- `reviews` 표 RLS는 '작성자 본인만 조회'로 유지하고, 후기 공개·집계는 `supabase/review_stats.sql`의 RPC 두 개로 처리함. **이 파일을 SQL Editor에서 한 번 실행해야** 로그아웃한 방문자와 다른 사용자에게도 후기가 보임(여러 번 실행해도 안전, 예전 버전을 이미 실행했어도 다시 실행 필요).
+  - `get_bookstore_review_stats()`: 책방별 후기 건수와 체크 키워드별 선택 건수(카드 태그·필터·키워드 집계).
+  - `get_bookstore_reviews(p_bookstore_id)`: 그 책방의 후기 글·키워드·작성 닉네임·작성일·방문 횟수(후기 탭). `user_id`·이메일은 돌려주지 않음.
+  - 후기는 닉네임과 함께 공개되며, 후기 작성 화면에도 그렇게 안내함. 작성자는 나의 책방 → 내 후기에서 삭제할 수 있고 삭제하면 공개 목록에서도 사라짐.
+  - 미적용·호출 실패 시 앱은 오류 없이 책방 JSON 후기 + 내 후기만 보여 주고 후기 탭에 "다른 방문자의 후기 글을 불러오지 못했어요"라고 알림(이 경우 로그아웃하면 내 후기가 보이지 않음).
+- 회원 탈퇴는 클라이언트에서 관리자 권한으로 삭제하지 않고 `delete-account` Edge Function(서버)에서 처리함. 주변 장소 검색은 `search-nearby` Edge Function이 카카오 로컬 API를 호출함(`KAKAO_REST_API_KEY`는 Supabase Secrets에 저장).
+- 백업·복원 코드(`exportData`·`importFile`)는 남아 있으나 현재 화면에 진입 버튼이 없음(통합 테스트 ERR-709).
 - CDN에 접속할 수 없는 환경에서는 Supabase SDK를 로드할 수 없음.
