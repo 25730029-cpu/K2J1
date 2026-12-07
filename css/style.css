@@ -305,7 +305,7 @@ html[data-theme="dark"] .brand-logo{filter:invert(1) hue-rotate(180deg)}
    내용 흐름 밖에서 앱 화면(.app) 기준으로 고정하고, 가로 길이는 아래 width 한 곳에서만 조절해요. */
 .hub-main{padding-bottom:56px}
 .hub-fab{position:absolute;left:0;right:0;bottom:72px;display:flex;justify-content:center;pointer-events:none;z-index:2}
-.hub-fab .btn{pointer-events:auto;width:72%;margin:0;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.hub-fab .btn{pointer-events:auto;width:62%;margin:0;box-shadow:0 6px 16px rgba(0,0,0,.28)}
 
 /* 코스 필터 시트: 선택 알약(라디오·체크박스) 비활성 표시 */
 .chk input:disabled{cursor:not-allowed}
@@ -445,11 +445,17 @@ label.section{display:block}
 @media(max-width:360px){.home-hero{padding:36px 16px 22px;min-height:340px}.home-hero h2{font-size:1.5rem}}
 
 /* 책방 탐색·코스: 스크롤할 때만 표시되는 맨 위로 버튼 */
-.scroll-top-button{position:absolute;right:18px;bottom:140px;z-index:30;width:46px;height:46px;border:0;border-radius:50%;background:#2d2d2d;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;align-items:center;justify-content:center}
-.scroll-top-button:not([hidden]){display:flex}
-.scroll-top-button[hidden]{display:none!important}
+/* TOP 버튼: 모든 화면에서 같은 자리 — 코스 허브의 "＋ 새 코스 만들기" 버튼과 같은 줄 오른쪽(겹치지 않게 그 버튼은 폭 62%).
+   보일 때는 아래에서 살짝 튀어 오르며(spring) 나타나고, 사라질 때는 흐려지며 내려가요. 꺼져 있는 동안은 클릭·키보드 포커스 모두 막혀요. */
+.scroll-top-button{position:absolute;right:14px;bottom:96px;z-index:30;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border:0;border-radius:50%;background:#2d2d2d;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px) scale(.7);
+  transition:opacity .2s ease,transform .22s ease,visibility 0s linear .22s,box-shadow .2s ease,background-color .2s ease}
+.scroll-top-button.is-on{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+  transition:opacity .22s ease,transform .42s cubic-bezier(.34,1.56,.64,1),visibility 0s,box-shadow .2s ease,background-color .2s ease}
+.scroll-top-button.is-on:hover{transform:translateY(-3px);background:#000;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.scroll-top-button.is-on:active{transform:scale(.9);transition-duration:.12s}
 .scroll-top-button:focus-visible{outline:3px solid #7aa5ff;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.screens{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.screens{scroll-behavior:auto}.scroll-top-button,.scroll-top-button.is-on{transition:none}.scroll-top-button{transform:none}.scroll-top-button.is-on:hover,.scroll-top-button.is-on:active{transform:none}}
 
 /* v0.5 화면 개선: 추천 캐러셀, 공통 썸네일, 히어로 모션 */
 .apphead{position:relative;z-index:10;background:var(--paper)}
@@ -561,3 +567,18 @@ label.section{display:block}
 .fav-section-head h3{font-size:inherit;margin:0}
 .fav-reset{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;border:0;background:none;color:var(--muted);font-size:.85rem;padding:4px 0;cursor:pointer}
 .fav-reset svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 책방 카드 특성 태그 (분야 · 분위기 · 시설 — 항상 같은 세 줄) */
+.card-tags{display:flex;flex-direction:column;gap:3px;margin:6px 0 0}
+.ctg{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.ctg>em{font-style:normal;font-size:.75rem;color:var(--muted);flex:0 0 3.1em}
+.ctg .chip{font-size:.78rem;padding:0 8px}
+.ctg-none{font-size:.75rem;color:var(--muted)}
+
+/* 방문자 후기 요약·집계 (F-07) */
+.review-note{margin:0 0 6px}
+.review-dist{margin:8px 0}
+.review-dist .dist-row{display:flex;align-items:flex-start;gap:8px;margin-top:4px}
+.review-dist .dist-row>em{font-style:normal;font-size:.8rem;color:var(--muted);flex:0 0 5.6em;padding-top:3px;white-space:nowrap}
+.review-dist .dist-row .chips{margin:0}
+.chip b{font-size:inherit;font-weight:700}
