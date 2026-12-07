@@ -1,21 +1,33 @@
 # 책방틈 Supabase 연동 안내
 
-- Project URL: `https://warkmnqytxyanztmnrrt.supabase.co`
-- Publishable key: `js/supabase-config.js`에 설정되어 있음 (공개용 키)
-- 기존 SQL Editor에서 생성한 개인 데이터 7개 테이블(`profiles`, `reviews`, `visits`, `saved_courses`, `course_likes`, `recent_views`, `user_settings`)과 공개 코스용 `public_courses`(총 8개), 각 RLS 정책을 사용함. `get_course_like_counts()`, `get_bookstore_review_stats()`, `get_bookstore_reviews()` RPC도 필요함.
-- Supabase → Authentication → Providers → Email 활성화 여부 확인.
-- 이메일 확인이 켜져 있다면 가입 후 메일의 확인 링크를 누르고 로그인해야 함.
-- Supabase → Authentication → URL Configuration에서 Site URL을 GitHub Pages 실제 URL로 설정하고 Redirect URLs에도 등록할 것.
-- `index.html`, `js/app.js`, `js/supabase-config.js`를 포함한 프로젝트를 GitHub Pages에 업로드.
-- 기존 데모 계정/브라우저 데이터는 자동 이전되지 않음. 새 이메일 계정으로 가입 필요.
-- 즐겨찾기만 `bookbangteum.fav.<사용자 UUID>` LocalStorage 키에 저장. 비회원은 guest 키.
-- Supabase Auth SDK는 로그인 토큰을 브라우저 저장소에 저장할 수 있음. 사용자 후기/코스 등 콘텐츠는 DB에만 저장.
-- 기타 개인 데이터는 메모리 캐시를 통해 화면에 표시되고 Supabase DB에 기록됨.
-- `reviews` 표 RLS는 '작성자 본인만 조회'로 유지하고, 후기 공개·집계는 `supabase/review_stats.sql`의 RPC 두 개로 처리함. **이 파일을 SQL Editor에서 한 번 실행해야** 로그아웃한 방문자와 다른 사용자에게도 후기가 보임(여러 번 실행해도 안전, 예전 버전을 이미 실행했어도 다시 실행 필요).
-  - `get_bookstore_review_stats()`: 책방별 후기 건수와 체크 키워드별 선택 건수(카드 태그·필터·키워드 집계).
-  - `get_bookstore_reviews(p_bookstore_id)`: 그 책방의 후기 글·키워드·작성 닉네임·작성일·방문 횟수(후기 탭). `user_id`·이메일은 돌려주지 않음.
-  - 후기는 닉네임과 함께 공개되며, 후기 작성 화면에도 그렇게 안내함. 작성자는 나의 책방 → 내 후기에서 삭제할 수 있고 삭제하면 공개 목록에서도 사라짐.
-  - 미적용·호출 실패 시 앱은 오류 없이 책방 JSON 후기 + 내 후기만 보여 주고 후기 탭에 "다른 방문자의 후기 글을 불러오지 못했어요"라고 알림(이 경우 로그아웃하면 내 후기가 보이지 않음).
-- 회원 탈퇴는 클라이언트에서 관리자 권한으로 삭제하지 않고 `delete-account` Edge Function(서버)에서 처리함. 주변 장소 검색은 `search-nearby` Edge Function이 카카오 로컬 API를 호출함(`KAKAO_REST_API_KEY`는 Supabase Secrets에 저장).
-- 백업·복원 코드(`exportData`·`importFile`)는 남아 있으나 현재 화면에 진입 버튼이 없음(통합 테스트 ERR-709).
-- CDN에 접속할 수 없는 환경에서는 Supabase SDK를 로드할 수 없음.
+## 프로젝트 설정
+
+- 프로젝트 URL과 공개용 키는 `js/supabase-config.js`에 설정합니다.
+- Supabase Auth의 이메일 로그인을 사용합니다. 이메일 인증이 켜져 있으면 가입 후 확인 메일의 링크를 눌러야 합니다.
+- Supabase 인증 설정의 Site URL과 Redirect URLs에 [책방틈 GitHub Pages](https://25730029-cpu.github.io/K2J1/) 주소를 등록합니다.
+
+## 데이터 저장
+
+| 구분 | 저장 위치 |
+| --- | --- |
+| 프로필·후기·방문 기록·저장 코스·좋아요·최근 본 책방·설정 | Supabase의 `profiles`, `reviews`, `visits`, `saved_courses`, `course_likes`, `recent_views`, `user_settings` |
+| 공개 코스 | Supabase의 `public_courses`. 좋아요 수는 `get_course_like_counts()`로 조회합니다. |
+| 즐겨찾기 | 계정별 브라우저 LocalStorage |
+
+## 후기 공개 및 집계
+
+`reviews` 테이블의 직접 조회는 작성자 본인으로 제한합니다. 후기 본문과 닉네임은 공개 조회 함수를 통해 비로그인 방문자와 다른 계정에도 표시됩니다. 공개 조회 결과에는 사용자 ID와 이메일이 포함되지 않습니다.
+
+| 함수 | 역할 |
+| --- | --- |
+| `get_bookstore_reviews(p_bookstore_id)` | 해당 책방의 후기 글, 키워드, 닉네임, 작성일, 방문 횟수를 조회합니다. |
+| `get_bookstore_review_stats()` | 책방별 후기 수와 키워드 선택 횟수를 집계합니다. |
+
+현재 프로젝트에는 `reviews.tags`의 `jsonb` 형식에 맞춘 후기 함수가 적용되어 있습니다. 동일한 스키마로 새 환경을 설정할 때는 [supabase/review_stats.sql](supabase/review_stats.sql)을 실행합니다.
+
+## Edge Functions
+
+| 함수 | 역할 |
+| --- | --- |
+| `delete-account` | 회원 탈퇴를 서버에서 처리합니다. |
+| `search-nearby` | 카카오 로컬 API로 주변 장소를 검색합니다. API 키는 Supabase Secrets의 `KAKAO_REST_API_KEY`에 설정합니다. |
