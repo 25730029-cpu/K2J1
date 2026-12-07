@@ -35,63 +35,6 @@
     likeCounts = new Map((counts.data || []).map(r => [String(r.course_id), Number(r.like_count)]));
     for (const c of publicRows) for (const p of (c.places || [])) if (p.id && Array.isArray(p.coordinates)) nearbyPlaces.set(p.id,p);
   }
-  /* 방문자 후기 집계 (F-07): 책방별 '체크한 키워드 건수'는 RPC get_bookstore_review_stats()로 모든 방문자에게 공개돼요.
-     (후기 글은 아래 storeReviews — RPC get_bookstore_reviews()로 로그아웃한 방문자에게도 보여요.)
-     RPC를 쓸 수 없으면(SQL 미적용·접속 실패) 책방 JSON의 후기 + 내 후기만으로 집계해요(loaded=false). */
-  const reviewStats = { loaded: false, map: new Map() };
-  const aggCache = new Map();
-  const invalidateAgg = () => aggCache.clear();
-  async function refreshReviewStats() {
-    const r = await supa.rpc('get_bookstore_review_stats');
-    if (r.error) throw r.error;
-    const map = new Map();
-    for (const x of (r.data || [])) {
-      if (!x || x.bookstore_id === null || x.bookstore_id === undefined) continue;
-      const tags = {};
-      const raw = x.tag_counts && typeof x.tag_counts === 'object' ? x.tag_counts : {};
-      Object.keys(raw).forEach((t) => { const n = Number(raw[t]); if (n > 0) tags[t] = n; });
-      map.set(String(x.bookstore_id), { count: Math.max(0, Math.floor(Number(x.review_count)) || 0), tags });
-    }
-    reviewStats.map = map; reviewStats.loaded = true; invalidateAgg();
-  }
-  /* 집계 갱신 실패는 후기 저장 실패가 아니므로 조용히 넘기고, 성공하면 보던 화면만 다시 그려요 */
-  async function refreshReviewStatsQuiet() {
-    try { await refreshReviewStats(); } catch (e) { console.warn('Review stats:', e); return; }
-    if (current === 'detail' || current === 'list' || current === 'home' || current === 'my') renderScreen(current);
-  }
-  /* 방문자 후기 글: 후기는 작성자 닉네임과 함께 로그아웃한 방문자를 포함한 모두에게 보여요.
-     reviews 표 RLS는 '작성자 본인만 조회'라서, 책방별 RPC get_bookstore_reviews(p_bookstore_id)로 읽어요
-     (SECURITY DEFINER, user_id·이메일은 돌려주지 않음). RPC를 쓸 수 없으면(SQL 미적용·접속 실패) status가 'fail'이 되어
-     책방 JSON 후기 + 내 후기만 보여 주고, 후기 탭에 불러오지 못했다고 알려요. */
-  const storeReviews = new Map(); // 책방 id -> { status: 'loading' | 'ok' | 'fail', list: [] }
-  const normPublicReview = (x) => (x && typeof x === 'object' ? {
-    reviewId: String(x.review_id || ''),
-    nickname: typeof x.nickname === 'string' ? x.nickname : '',
-    comment: typeof x.comment === 'string' ? x.comment : '',
-    tags: Array.isArray(x.tags) ? x.tags.filter((v) => typeof v === 'string') : [],
-    date: typeof x.written_on === 'string' ? x.written_on : '',
-    visit: Number(x.visit) >= 1 ? Math.floor(Number(x.visit)) : undefined
-  } : null);
-  async function loadStoreReviews(id, force) {
-    if (!supa || !id) return;
-    const cur = storeReviews.get(id);
-    if (cur && !force && (cur.status === 'loading' || cur.status === 'ok')) return;
-    storeReviews.set(id, { status: 'loading', list: cur ? cur.list : [] });
-    let next;
-    try {
-      const r = await supa.rpc('get_bookstore_reviews', { p_bookstore_id: String(id) });
-      if (r.error) throw r.error;
-      next = { status: 'ok', list: (r.data || []).map(normPublicReview).filter(Boolean) };
-    } catch (e) { console.warn('Store reviews:', e); next = { status: 'fail', list: [] }; }
-    storeReviews.set(id, next);
-    const changed = next.status === 'fail' || next.list.length || (cur && cur.list.length);
-    if (changed && current === 'detail' && state.currentId === id) renderScreen('detail');
-  }
-  /* 후기를 저장·삭제한 뒤에는 다른 책방의 캐시를 비우고 보던 책방의 후기 글을 다시 읽어요(실패해도 저장 결과와 무관) */
-  async function refreshStoreReviewsQuiet() {
-    for (const k of Array.from(storeReviews.keys())) if (k !== state.currentId) storeReviews.delete(k);
-    if (state.currentId) await loadStoreReviews(state.currentId, true);
-  }
   function sharedList() { return state.shared.concat(publicRows); }
   function countLikes(x) { return Number(x.likes || 0) + (likeCounts.get(x.publicId || x.id) || 0); }
   async function refreshPublicScreen() {
@@ -125,7 +68,6 @@
       if (k === KEY.fav) { localStorage.setItem('bookbangteum.fav.' + (currentUser?.id || 'guest'), JSON.stringify(v)); return; }
       if (!currentUser) { toast('개인 데이터 저장은 로그인이 필요해요.'); return; }
       privateCache[k] = structuredClone(v);
-      if (k === KEY.reviews) invalidateAgg();
       writes = writes.then(async () => { await savePrivate(k, v); return true; }).catch(err => { console.error(err); toast('DB 저장에 실패했어요. 다시 확인해 주세요.'); return false; });
       return writes;
     }
@@ -166,10 +108,9 @@
     if(rows.length){const {error}=await supa.from(table).insert(rows);if(error)throw error;}
     if(k===KEY.courses) await syncPublished(uid,value);
     if(k===KEY.courses || k===KEY.likes) await refreshPublic();
-    if(k===KEY.reviews) { await refreshReviewStatsQuiet(); await refreshStoreReviewsQuiet(); }
   }
   async function loadPrivate(user) {
-    currentUser=user; currentProfile=null; nearbyPlaces.clear(); invalidateAgg();
+    currentUser=user; currentProfile=null; nearbyPlaces.clear();
     Object.keys(privateCache).forEach(k=>delete privateCache[k]);
     if(!user) return;
     const tables=['profiles','reviews','visits','saved_courses','course_likes','recent_views','user_settings'];
@@ -188,7 +129,7 @@
     if (!p) await saveProfile();
   }
   async function refreshLogin(user) {
-    await writes; await loadPrivate(user); await Promise.all([refreshPublic().catch(console.error), refreshReviewStats().catch((e) => console.warn('Review stats:', e))]);
+    await writes; await loadPrivate(user); await refreshPublic().catch(console.error);
     syncAuthUI(); applySettings(); go('home',{reset:true});
   }
 
@@ -364,13 +305,12 @@
   }
   const recent = () => db.get(KEY.recent, []).filter((id) => getStore(id));
   function pushRecent(id) {
-    if (!currentUser) return; // 비회원은 최근 본 책방을 저장하지 않아요 (db.set이 '로그인이 필요해요' 안내를 띄우지 않도록)
     const r = db.get(KEY.recent, []).filter((x) => x !== id);
     r.unshift(id);
     db.set(KEY.recent, r.slice(0, 5));
   }
   /* 다른 책방을 열 때마다 '책방 정보' 탭에서 시작 (후기 작성 후 뒤로 오면 보던 탭 그대로) */
-  function showDetail(id) { state.currentId = id; state.dtab = 'info'; pushRecent(id); go('detail'); loadStoreReviews(id); }
+  function showDetail(id) { state.currentId = id; state.dtab = 'info'; pushRecent(id); go('detail'); }
 
   /* ---------- 데이터 로드: 두 JSON을 독립적으로 읽어 부분 실패를 허용 ---------- */
   const nonempty = (v) => v !== null && v !== undefined && !(typeof v === 'string' && !v.trim());
@@ -458,8 +398,7 @@
     const btn = $('#scrollTopButton');
     const scroller = $('#screens');
     if (!btn || !scroller) return;
-    /* hidden 속성 대신 클래스로 켜고 꺼서 나타나고 사라지는 모션을 줘요(꺼진 동안은 CSS가 클릭·포커스를 막음) */
-    btn.classList.toggle('is-on', ['home', 'list', 'course', 'my'].includes(current) && scroller.scrollTop > 240);
+    btn.hidden = !(['home', 'list', 'course', 'my'].includes(current) && scroller.scrollTop > 240);
   }
   $('#screens').addEventListener('scroll', updateScrollTopButton, { passive: true });
   $('#scrollTopButton').addEventListener('click', () => {
@@ -605,7 +544,7 @@
       return matchApplied(s, state.applied);
     });
     r.sort(state.sort === 'reviews'
-      ? (a, b) => reviewCount(b.id) - reviewCount(a.id) || a.title.localeCompare(b.title, 'ko')
+      ? (a, b) => reviewsOf(b.id).length - reviewsOf(a.id).length || a.title.localeCompare(b.title, 'ko')
       : (a, b) => a.title.localeCompare(b.title, 'ko'));
     return r;
   }
@@ -635,25 +574,14 @@
   function courseThumbHTML(x) {
     return '<div class="course-thumb-slot has-img" style="background-image:url(' + courseThumbSrc(x) + ')" aria-hidden="true"></div>';
   }
-  /* 책방 카드의 특성 태그 (F-04): 취급 분야 · 분위기 · 시설을 항상 같은 순서의 세 줄로 보여 줘서
-     상세를 열지 않고도 비교할 수 있어요. 값이 없는 항목은 비워 두지 않고 '정보 없음'/'후기 없음'으로 밝혀요.
-     분야·시설은 책방 정보(JSON/API), 분위기와 후기 기반 시설(좌석·음료 등)은 방문자 후기 집계에서 가져와요. */
-  function cardTagsHTML(s) {
-    const n = reviewCount(s.id);
-    const row = (label, vals, none, cls) => '<div class="ctg"><em>' + label + '</em>' +
-      (vals.length ? vals.map((t) => '<span class="chip' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>').join('') : '<span class="ctg-none">' + none + '</span>') + '</div>';
-    return '<div class="card-tags" role="group" aria-label="책방 특성 태그">' +
-      row('분야', s.categories.slice(0, 2), '정보 없음', '') +
-      row('분위기', reviewMoodValues(s.id).slice(0, 2), n ? '정보 없음' : '후기 없음', 'kw-mood') +
-      row('시설', facilityValues(s).slice(0, 2), '정보 없음', 'kw-space') + '</div>';
-  }
   function cardHTML(s, action, extra, cls, noHeart) {
     const fav = isFav(s.id);
+    const tags = uniq([].concat(s.categories.slice(0, 1), reviewMoodValues(s.id).slice(0, 1), reviewFacilityValues(s.id).slice(0, 1)));
     const hours = s.openingHours ? '영업 ' + s.openingHours.split(' ')[0] : '영업시간 정보 없음';
     return '<div class="book ' + (cls || '') + '" role="button" tabindex="0" data-action="' + action + '" data-id="' + s.id + '">' +
       '<div class="thumb" style="background-image:url(' + thumbSrc(s) + ')" aria-hidden="true"></div>' +
       '<div class="bookbody"><div class="book-title-with-source"><b>' + esc(s.title) + '</b>' + sourceBadge(s) + '</div><small>' + esc(display(s.district, '지역 정보 없음')) + ' · ' + esc(hours) + '</small>' +
-      cardTagsHTML(s) +
+      '<div class="chips mini">' + tags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' +
       (extra || '') + '</div>' +
       (noHeart ? '' : '<button type="button" class="heart" data-action="cardFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="' + esc(s.title) + ' 즐겨찾기">' + (fav ? '★' : '☆') + '</button>') +
       '</div>';
@@ -714,32 +642,15 @@
   }
 
   /* ---------- 후기 ---------- */
-  /* 책방별 후기 집계: 후기 수(total)와 체크 키워드별 건수(tags).
-     JSON에 들어 있는 후기 + (RPC 집계를 읽었다면) 모든 방문자의 후기 집계,
-     RPC를 못 읽었다면 내 후기만 더해요. RPC 집계에는 내 후기가 이미 들어 있어서 따로 더하지 않아요. */
-  const MIN_REVIEW_SAMPLE = 3; // 이 수보다 적으면 '표본이 적다'고 안내
-  function reviewAgg(id) {
-    if (aggCache.has(id)) return aggCache.get(id);
+  function reviewsOf(id) {
     const s = getStore(id);
-    const tags = {};
-    let total = 0;
-    const add = (list) => { total += 1; list.forEach((t) => { tags[t] = (tags[t] || 0) + 1; }); };
-    (s ? s.reviews : []).forEach((r) => add(r && Array.isArray(r.tags) ? r.tags : []));
-    if (reviewStats.loaded) {
-      const x = reviewStats.map.get(id);
-      if (x) { total += x.count; Object.keys(x.tags).forEach((t) => { tags[t] = (tags[t] || 0) + x.tags[t]; }); }
-    } else {
-      db.get(KEY.reviews, []).filter((r) => r.bookstoreId === id).forEach((r) => add(Array.isArray(r.tags) ? r.tags : []));
-    }
-    const agg = { total, tags };
-    if (state.status === 'ready') aggCache.set(id, agg);
-    return agg;
+    const mine = db.get(KEY.reviews, []).filter((r) => r.bookstoreId === id);
+    return (s ? s.reviews : []).concat(mine.slice().reverse());
   }
-  const reviewCount = (id) => reviewAgg(id).total;
   /* 탐색 필터는 책방 기본 정보가 아니라 실제 후기 체크 항목을 기준으로 집계해요.
      후기 체크리스트의 표현을 필터에서 쓰는 짧은 시설명으로 통일합니다. */
   function reviewTagsOf(id) {
-    return Object.keys(reviewAgg(id).tags);
+    return uniq(reviewsOf(id).flatMap((r) => Array.isArray(r.tags) ? r.tags : []));
   }
   function reviewMoodValues(id) {
     const tags = reviewTagsOf(id);
@@ -756,8 +667,10 @@
       .concat(reviewFacilityValues(store.id)));
   }
   function tagCounts(id) {
-    const a = reviewAgg(id);
-    return { total: a.total, tags: Object.entries(a.tags).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'ko')) };
+    const rs = reviewsOf(id);
+    const c = {};
+    rs.forEach((r) => r.tags.forEach((t) => { c[t] = (c[t] || 0) + 1; }));
+    return { total: rs.length, tags: Object.entries(c).sort((a, b) => b[1] - a[1]) };
   }
   /* 후기 체크리스트 → 책방 키워드:
      분위기 · 공간·시설 · 책·큐레이션 각 분류에서 가장 많이 선택된 항목만 표시해요.
@@ -789,14 +702,9 @@
   /* 글과 키워드 후기를 모두 모아요 — 최신순. 내 후기는 이 책방에 몇 번째로 남겼는지(visit)를 함께 가져요 */
   function commentsOf(id) {
     const s = getStore(id);
-    /* 모든 방문자의 후기(RPC) — 내 후기도 이미 들어 있으므로 reviewId가 같은 내 후기는 한 번만 보여요. RPC를 못 읽었다면 내 후기만 더해요 */
-    const pub = storeReviews.get(id);
-    const shared = pub && pub.status !== 'fail' ? pub.list.slice().sort((a, b) => (a.reviewId < b.reviewId ? -1 : a.reviewId > b.reviewId ? 1 : 0)) : [];
-    const seen = new Set(shared.map((r) => r.reviewId).filter(Boolean));
     const mine = db.get(KEY.reviews, []).filter((r) => r.bookstoreId === id)
-      .map((r, i) => Object.assign({}, r, { visit: Number(r.visit) || i + 1 }))
-      .filter((r) => !seen.has(r.reviewId));
-    return (s ? s.reviews : []).concat(shared, mine)
+      .map((r, i) => Object.assign({}, r, { visit: Number(r.visit) || i + 1 }));
+    return (s ? s.reviews : []).concat(mine)
       .filter((r) => r && ((typeof r.comment === 'string' && r.comment.trim()) || (Array.isArray(r.tags) && r.tags.length))).reverse();
   }
   const VISIT_ORD = ['', '', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
@@ -899,42 +807,41 @@
     if (!s) { box.innerHTML = '<div class="state"><p>책방 정보를 찾을 수 없어요.</p><button type="button" class="btn" data-nav="list">책방 탐색으로</button></div>'; return; }
     const fav = isFav(s.id);
     const chipTags = uniq(s.categories.concat(s.themes.slice(0, 1), reviewMoodValues(s.id), reviewFacilityValues(s.id)));
+    const cn = commentsOf(s.id).length;
     /* 코스 화면의 '전체 코스 / 저장한 코스'처럼, 이름·분류 아래에서 '책방 정보'와 '후기' 중에 골라 봐요 */
-    const dtabs = [['info', '책방 정보'], ['comments', '후기']];
+    const dtabs = [['info', '책방 정보'], ['comments', cn ? '후기 ' + cn : '후기']];
     const onComments = state.dtab === 'comments';
     /* 위쪽 내용(.detail-main)과 하단 버튼(.sticky)을 나눠서, 탭 내용이 짧아도 버튼은 항상 화면 맨 아래(하단 메뉴 바로 위)에 놓여요 */
     box.innerHTML = '<div class="detail-main">' +
       '<div class="hero detail-hero-thumb" style="background-image:url(' + thumbSrc(s) + ')" role="img" aria-label="' + esc(s.title) + ' 썸네일"></div>' +
       '<div class="title-row"><div class="detail-title-with-source"><h2>' + esc(s.title) + '</h2>' + sourceBadge(s) + '</div>' +
-      (me() ? '<button type="button" class="heart" data-action="toggleFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button>' : '') + '</div>' +
+      '<button type="button" class="heart" data-action="toggleFav" data-id="' + s.id + '" aria-pressed="' + fav + '" aria-label="즐겨찾기">' + (fav ? '★' : '☆') + '</button></div>' +
       '<div class="chips mini">' + chipTags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' +
       '<div class="tabs sm detail-tabs" role="tablist" aria-label="책방 상세 보기">' + dtabs.map((t) =>
         '<button type="button" role="tab" class="' + (state.dtab === t[0] ? 'on' : '') + '" aria-selected="' + (state.dtab === t[0]) + '" data-action="detailTab" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       '<div role="tabpanel">' + (onComments ? detailCommentsHTML(s) : detailInfoHTML(s)) + '</div></div>' +
-       (me() ? '<div class="sticky"><div class="btn-row"><button type="button" class="btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
-      '<button type="button" class="btn light" data-action="openReviews">후기 작성</button></div></div>' : '');
+      '<div class="sticky"><div class="btn-row"><button type="button" class="btn" data-action="startCourse" data-id="' + s.id + '">코스 만들기</button>' +
+      '<button type="button" class="btn light" data-action="openReviews">후기 작성</button></div></div>';
     $('[data-screen="detail"]').classList.add('has-sticky');
     mountDetailMap(s);
   }
   /* '책방 정보' 탭: 주소·운영·휴무일 등 기본 정보 + 큐레이션 소개 + 후기에서 뽑은 키워드 */
   function detailInfoHTML(s) {
+    const visits = db.get(KEY.visits, []).filter((v) => v.bookstoreId === s.id).length;
     return '<div class="fact"><span>주소</span><div class="val"><div class="address-inline"><span>' + esc(display(s.address, '주소 정보 없음')) + '</span>' + (s.address ? '<button type="button" class="copy-icon-btn" data-action="copyAddr" data-id="' + s.id + '" title="주소 복사" aria-label="주소 복사">⧉</button>' : '') + '</div>' + '</div></div>' +
       '<div class="fact"><span>운영</span><span class="val">' + esc(display(s.openingHours, '영업시간 정보 없음')) + '</span></div>' + '<div class="fact"><span>휴무일</span><span class="val">' + esc(display(s.closedDays, '휴무일 정보 없음')) + '</span></div>' + '<div class="fact phone-fact"><span>전화번호</span><span class="val">' + esc(display(s.phone, '전화번호 정보 없음')) + '</span></div>' +
       '<div class="fact"><span>시설</span><span class="val">좌석 ' + (s.facilities.includes('좌석') ? '있음' : '정보 확인') + ' / 음료 ' + (s.facilities.includes('음료') ? '있음' : '정보 확인') + '</span></div>' +
       '<h3 class="section">큐레이션 · 공간 소개</h3><p class="para">' + esc(display(s.description, '등록된 소개가 없어요')) + '</p>' +
-      reviewSummaryHTML(s) + (s.coordinates
+      reviewKeywordsHTML(s.id) +
+      (visits ? '<p class="para">내 방문 ' + visits + '회</p>' : '') + (s.coordinates
         ? '<div class="detail-map-slot" id="detailMap" role="region" aria-label="책방 위치 지도"><span>지도를 불러오는 중이에요</span></div>'
         : '<div class="detail-map-slot" role="region" aria-label="책방 위치 지도"><span>지도를 표시할 수 없어요</span><small>이 책방은 위치 좌표 정보가 없어요</small></div>');
   }
   /* '후기' 탭: 글과 키워드 후기 */
   function detailCommentsHTML(s) {
     const list = commentsOf(s.id);
-    const n = reviewCount(s.id);
-    const pub = storeReviews.get(s.id);
-    const summary = (n ? reviewDistributionHTML(s.id) : '') +
-      (pub && pub.status === 'fail' ? '<p class="para review-note" data-review-public="fail">다른 방문자의 후기 글을 불러오지 못했어요. 잠시 뒤 이 책방을 다시 열어 주세요.</p>' : '');
-    return list.length || n
-      ? summary + list.map((r) =>
+    return list.length
+      ? list.map((r) =>
         '<div class="card"><b>' + esc(r.nickname || '익명') + '</b>' +
         (r.visit >= 2 ? '<span class="badge on">' + visitLabel(r.visit) + '</span>' : '') +
         (r.date ? ' <small class="muted">' + esc(r.date) + ' 작성</small>' : '') +
@@ -942,26 +849,6 @@
         (Array.isArray(r.tags) && r.tags.length ? '<div class="chips mini">' + r.tags.map((t) => { const gi = REVIEW_GROUPS.findIndex((g) => g.options.includes(t)); return '<span class="chip' + (KW_CLASS[gi] ? ' ' + KW_CLASS[gi] : '') + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') + '</div>').join('')
       : '<div class="state"><div class="icon">✎</div><h3>아직 후기가 없어요</h3><p>글이나 키워드로 남긴 후기가<br>여기에 모여요.</p></div>';
   }
-  /* 방문자 후기 요약 (F-07): 후기가 없거나 표본이 적으면 그 사실을 밝히고, 기본 책방 정보는 그대로 보여 줘요 */
-  function reviewSummaryHTML(s) {
-    const n = reviewCount(s.id);
-    const head = '<h3 class="section">방문자 후기 요약</h3>';
-    if (!n) return head + '<p class="para review-note" data-review-state="none">아직 후기가 없어요. 후기가 쌓이면 분위기·시설 키워드가 여기에 요약돼요.</p>';
-    const few = n < MIN_REVIEW_SAMPLE;
-    return head + '<p class="para review-note" data-review-state="' + (few ? 'few' : 'ok') + '">' + (few ? '후기가 적어 참고용으로만 봐 주세요.' : '방문자들이 체크한 키워드예요.') + '</p>' + reviewKeywordsHTML(s.id);
-  }
-  /* 후기 탭 위쪽: 체크 키워드별 선택 건수 (분류별, 많은 순) */
-  function reviewDistributionHTML(id) {
-    const c = Object.fromEntries(tagCounts(id).tags);
-    const rows = REVIEW_GROUPS.map((g, gi) => {
-      const items = g.options.filter((o) => c[o]).sort((a, b) => c[b] - c[a]);
-      return items.length ? '<div class="dist-row"><em>' + esc(g.label) + '</em><div class="chips mini">' +
-        items.map((o) => '<span class="chip ' + KW_CLASS[gi] + '">' + esc(o) + ' <b>' + c[o] + '</b></span>').join('') + '</div></div>' : '';
-    }).join('');
-    const n = reviewCount(id);
-    return '<div class="card review-dist"><b>키워드 집계</b>' + (n < MIN_REVIEW_SAMPLE ? '<small class="muted"> 후기가 적어요</small>' : '') + rows + '</div>';
-  }
-
   /* 즐겨찾기: 화면을 넘기지 않고 그 자리에서 바꾸고, 토스트로 다음 행동/되돌리기를 제공 */
   function setFav(id, on) {
     let f = db.get(KEY.fav, []);
@@ -1138,7 +1025,6 @@
         ? '“' + esc(ctx.title) + '” 코스는 어떠셨나요? '
         : '이 앱을 쓰기 전에 다녀온 곳도 괜찮아요. ') +
       '책방에서의 경험을 남겨 주세요.</p>' +
-      '<p class="para review-note" id="reviewPublicNote">작성한 후기(글·키워드)는 닉네임과 함께 로그아웃한 방문자를 포함한 모두에게 공개돼요. 나의 책방 → 내 후기에서 언제든 삭제할 수 있어요.</p>' +
       '<form id="reviewForm" novalidate>' +
       '<h3 class="section first">후기 <small class="muted">(선택)</small></h3>' +
       '<textarea class="inputarea" id="reviewComment" maxlength="80" placeholder="책방에서 느낀 점을 자유롭게 적어 주세요" aria-label="후기 (선택)"></textarea><div class="counter" id="rcount">0/80</div>' +
@@ -1234,7 +1120,7 @@
     const rs = db.get(KEY.reviews, []).filter((r) => getStore(r.bookstoreId));
     const add = '<button type="button" class="btn" data-action="pickReviewStore">＋ 다녀온 책방 후기 쓰기</button>';
     const head = rs.length
-      ? add + '<h3 class="section">남긴 후기</h3>' + rs.slice().reverse().map((r) => {
+      ? add + '<h3 class="section">남긴 후기 ' + rs.length + '건</h3>' + rs.slice().reverse().map((r) => {
           const s = getStore(r.bookstoreId);
           return '<div class="card"><div class="home-course-top"><button type="button" class="card-title" data-action="openDetail" data-id="' + s.id + '">' + esc(s.title) + ' <span aria-hidden="true">〉</span></button><div class="saved-course-tools"><button type="button" class="saved-course-icon" aria-label="후기 삭제" title="삭제" data-action="delReview" data-id="' + esc(r.reviewId) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div></div><small class="muted">' + esc(r.date) + ' 작성</small>' +
             (r.tags.length ? '<div class="chips mini">' + r.tags.map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' : '') +
@@ -1242,7 +1128,19 @@
             '</div>';
         }).join('')
       : '<div class="state"><div class="icon">✎</div><h3>아직 남긴 후기가 없어요</h3><p>이 앱을 쓰기 전에 다녀온 책방도 괜찮아요.<br>분류마다 1~3개씩 눌러 체크만으로 후기를 남길 수 있어요.</p></div>' + add;
-    return head;
+    return head + legacyVisitsHTML();
+  }
+  /* 예전에 남긴 방문 기록(메모)은 지우지 않고 후기 탭 아래에 그대로 보여줘요 */
+  function legacyVisitsHTML() {
+    const v = db.get(KEY.visits, []).filter((r) => getStore(r.bookstoreId));
+    if (!v.length) return '';
+    return '<h3 class="section">예전 방문 기록 ' + v.length + '건</h3>' + v.slice().reverse().map((r) => {
+      const s = getStore(r.bookstoreId);
+      return '<div class="card" data-id="' + r.id + '"><b>' + esc(s.title) + '</b> <small class="muted">' + esc(r.date) + ' 방문</small>' +
+        '<textarea class="memo" maxlength="200" placeholder="메모를 남겨 보세요 (입력 후 바깥을 누르면 자동 저장)" aria-label="방문 메모">' + esc(r.memo) + '</textarea>' +
+        '<div class="card-acts"><button type="button" class="btn sm" data-action="saveMemo" data-id="' + r.id + '">메모 저장</button>' +
+        '<button type="button" class="btn light sm" data-action="delVisit" data-id="' + r.id + '">삭제</button></div></div>';
+    }).join('');
   }
   function myCoursesHTML() {
     const c = db.get(KEY.courses, []);
@@ -1384,7 +1282,7 @@
     return head +
       list.map((x) => {
         const taken = saved.some((c) => c.srcId === x.id);
-        const acts = !me() ? '' : x.mine
+        const acts = x.mine
           ? '<button type="button" class="btn light sm" data-action="toggleVis" data-id="' + x.id + '">비공개로 전환</button>'
           : '<button type="button" class="btn light sm" data-action="takeCourse" data-id="' + x.id + '" aria-pressed="' + taken + '"' + (taken ? ' title="다시 누르면 내 코스에서 빼요"' : '') + '>' + (taken ? '담음 ✓' : '내 코스로 담기') + '</button>' +
             '<button type="button" class="btn light sm" data-action="likeCourse" data-id="' + x.id + '" aria-pressed="' + liked.includes(x.id) + '" aria-label="좋아요">' + (liked.includes(x.id) ? '♥ ' : '♡ ') + cnt(x) + '</button>';
@@ -1432,7 +1330,7 @@
       '<div class="hub-main"><div class="tabs" role="tablist">' + tabs.map((t) =>
         '<button type="button" role="tab" class="' + (state.ctab === t[0] ? 'on' : '') + '" aria-selected="' + (state.ctab === t[0]) + '" data-action="courseTab" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
       body + '</div>' +
-      (me() ? '<div class="hub-fab"><button type="button" class="btn" data-nav="course-new">＋ 새 코스 만들기</button></div>' : '');
+      '<div class="hub-fab"><button type="button" class="btn" data-nav="course-new">＋ 새 코스 만들기</button></div>';
   }
 
   function startCourse(id) {
@@ -1635,7 +1533,7 @@
       '<p class="para">예상 도보 시간: ' + (st.moveMin ? '약 ' + fmtMin(st.moveMin) + ' (직선거리 기준 추정)' : '표시할 값이 없어요') + '<br>총 소요시간: ' +
       fmtMin(c.readingMinutes + st.walkTotal + (st.moveMin || 0)) + ' (체류 ' + fmtMin(c.readingMinutes + st.walkTotal) + (st.moveMin ? ' + 이동 약 ' + fmtMin(st.moveMin) : '') + ')</p>' +
       (savedView ? '' : visHTML(c)) + mapReviewHTML(c) + '</div>' +
-      (me() ? (savedView ? savedViewButtonsHTML(c) : c.srcId && !c.id ? sharedViewButtonsHTML(c) : saveButtonsHTML(c, true)) : '');
+      (savedView ? savedViewButtonsHTML(c) : c.srcId && !c.id ? sharedViewButtonsHTML(c) : saveButtonsHTML(c, true));
     $('[data-screen="map"]').classList.add('has-sticky');
     mountCourseMap(st.items);
   }
@@ -1886,7 +1784,7 @@
       rec.map((r) => '<button type="button" class="recent-item" data-action="openDetail" data-id="' + r.id + '"><span>' + esc(r.title) + '</span><small>' + esc(r.district) + '</small></button>').join('') + '</div>' : '') +
       '<div class="menu-sec"><details class="help"><summary>이용 안내</summary><ul>' +
       '<li>책방 카드의 ☆를 누르면 즐겨찾기에 저장돼요.</li>' +
-      '<li>코스를 만들고 저장할 수 있어요.</li>' +
+      '<li>코스를 만들고 저장하거나 방문 기록을 남길 수 있어요.</li>' +
       '</ul></details></div>' +
       (signedIn() ? '<div class="menu-sec"><button type="button" class="btn light" data-action="openProfile">내 정보 설정</button><button type="button" class="btn light" data-action="signOut">로그아웃</button></div>' : '');
   }
@@ -2178,6 +2076,19 @@
       setFav(id, false); renderMy();
       toast('즐겨찾기에서 해제했어요.', { label: '실행 취소', action: 'undoFav', id: id });
     },
+    saveMemo(el) {
+      const memo = el.closest('.card').querySelector('.memo').value.trim();
+      const v = db.get(KEY.visits, []);
+      const r = v.find((x) => x.id === el.dataset.id);
+      if (r) { r.memo = memo; db.set(KEY.visits, v); toast('메모를 저장했어요.'); }
+    },
+    delVisit(el) {
+      const id = el.dataset.id;
+      confirmSheet('방문 기록 삭제', '이 방문 기록과 메모를 삭제할까요?', '삭제', () => {
+        db.set(KEY.visits, db.get(KEY.visits, []).filter((x) => x.id !== id));
+        renderMy(); toast('방문 기록을 삭제했어요.');
+      });
+    },
     openCourse(el) {
       /* 내 저장 코스 → 없으면 다른 사용자가 공유한 코스(사본으로 열림) */
       const own = db.get(KEY.courses, []).find((c) => c.id === el.dataset.id);
@@ -2278,6 +2189,14 @@
   $('#listQuery').addEventListener('input', (e) => { state.query = e.target.value; state.visible = PAGE; renderList(); });
   $('#sortSelect').addEventListener('change', (e) => { state.sort = e.target.value; renderList(); });
   $('#importFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importFile(f); });
+  /* 방문 메모는 입력 후 바깥을 누르면 자동 저장 */
+  document.addEventListener('change', (e) => {
+    if (!e.target.matches('.memo')) return;
+    const card = e.target.closest('.card');
+    const v = db.get(KEY.visits, []);
+    const r = v.find((x) => x.id === card.dataset.id);
+    if (r && r.memo !== e.target.value.trim()) { r.memo = e.target.value.trim(); db.set(KEY.visits, v); toast('메모를 저장했어요.'); }
+  });
   document.addEventListener('input', (e) => {
     if (e.target.id === 'courseQuery') { state.cf.q = e.target.value; refreshCourseList(); return; }
     if (e.target.id === 'courseTitle') state.course.title = e.target.value;
@@ -2374,7 +2293,7 @@
   (async () => {
     try { const {data,error}=await supa.auth.getUser();if(error)console.warn(error);await loadPrivate(data?.user||null); }
     catch(err){console.error('Supabase initialization:',err);toast('DB 연결을 확인해 주세요.');}
-    await Promise.all([refreshPublic().catch(console.error), refreshReviewStats().catch((e) => console.warn('Review stats:', e))]);
+    await refreshPublic().catch(console.error);
     applySettings();go('home',{reset:true});load();loadHomeNews();
   })();
 })();
