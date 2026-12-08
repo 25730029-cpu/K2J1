@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-08T18:49:36+09:00",
+  "updatedAt": "2026-12-09T08:05:58+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "[문화를 만드는 사람들] 연희동 골목의 초콜릿책방…이선경 대표, 책으로 사람을 잇고 초콜릿으로 온기를 빚다",
+      "source": "뉴시안",
+      "date": "2026-12-08",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5SaVVPMnNrTXktbFJVRllHUGVOZ1Z5TnI4X0pFR25Kd2ZkWlh5MVpUNGtmbTNWWTVkLUJfU1Y4UnNoQ1JtQmFtSGdKN1QzaW8zdHFvZDAxcnFxRkFUTVRUMW13WmszSFVnZUVXZw?oc=5"
+    },
     {
       "type": "news",
       "title": "잠 못 드는 겨울밤을 위한 ‘겨울밤 책방’ 오픈",
       "source": "독서신문",
       "date": "2026-12-08",
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE4tQ3dHc2ctY2Jub0s4a0hqNDRQRm9NUDVoMjRSelpTcTBvZFY5azRMZ0dtdVQzX0otNWNqU3g5RjJhbTJ4RUdWYzVIS1pBMGhYMk1zNVNDQ0Y5VkpiNVlhMXhsUUpIM0c1OThpUkMzRQ?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "[박재향 칼럼] 독서가 취미가 되는 공간, ‘책방, 월든’에 다녀오다",
-      "source": "Naver Blog",
-      "date": "2026-12-07",
-      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOWFVNQmMwSlZQWXVjWWVEUDVESjZsd0U0WWJhNVVjMnVSQVVHNnVpS0hOTDFIMURVc3FlTlBjRFFsanBWLUhYVXFkbXp0dkZXTzBWMzM4TkluMHlQM04tYzhpZVlTSXQyOXJ5SlFpalA5am9CU1ZYUVNTbU5JT25Mblk2empCNUFuYjZ3N3EzeFNCdw?oc=5"
     },
     {
       "type": "event",
@@ -31,10 +31,10 @@
     },
     {
       "type": "event",
-      "title": "중남미 뉴스 할리우드 판타지 주역부터 골목 책방과 미식 팝업까지, 12월 첫 주말 달구는 부에노스아이레스의 문화 축제",
-      "source": "뉴스케이",
-      "date": "2026-12-03",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9GOTBHajJibDY2NkgySGY2dHhtckFQcDFuSHNKR3M4Und0UUtYN0ZrRWJCVC0xN0Y3bzg5Qnl5bS1hSzExblBJOV9UMlZFc3p5SE56WFpSREpHdw?oc=5"
+      "title": "기억을 글과 그림으로… 성북구 '기억서점' 출판기념회 개최",
+      "source": "국제뉴스",
+      "date": "2026-11-20",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4tNGJrYVEwZU40TkUwY1JLaEdkRkNIUkFLV2p3c1FWZXVlbXpfOHFmZ29WQ1pFNms4c004T1RlYVhrMDU0RkR5VzF4Rkx2TTZJNV9vc2hPU1VOeDVXMExGYU5CN2s1RXpVNlBJc1NB?oc=5"
     }
   ]
 }
