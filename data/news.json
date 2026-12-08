@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-08T07:28:46+09:00",
+  "updatedAt": "2026-12-08T18:49:36+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "잠 못 드는 겨울밤을 위한 ‘겨울밤 책방’ 오픈",
+      "source": "독서신문",
+      "date": "2026-12-08",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE4tQ3dHc2ctY2Jub0s4a0hqNDRQRm9NUDVoMjRSelpTcTBvZFY5azRMZ0dtdVQzX0otNWNqU3g5RjJhbTJ4RUdWYzVIS1pBMGhYMk1zNVNDQ0Y5VkpiNVlhMXhsUUpIM0c1OThpUkMzRQ?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "[박재향 칼럼] 독서가 취미가 되는 공간, ‘책방, 월든’에 다녀오다",
+      "source": "Naver Blog",
+      "date": "2026-12-07",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOWFVNQmMwSlZQWXVjWWVEUDVESjZsd0U0WWJhNVVjMnVSQVVHNnVpS0hOTDFIMURVc3FlTlBjRFFsanBWLUhYVXFkbXp0dkZXTzBWMzM4TkluMHlQM04tYzhpZVlTSXQyOXJ5SlFpalA5am9CU1ZYUVNTbU5JT25Mblk2empCNUFuYjZ3N3EzeFNCdw?oc=5"
+    },
     {
       "type": "event",
       "title": "과천시, 지역서점 활성화 ‘청소년 책사줄게’ 특강 성료",
@@ -14,20 +28,6 @@
       "source": "사례뉴스",
       "date": "2026-12-07",
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5hVG5TU0ZTcHJZbUZOdnQ2b2pSUXZFVWtVZGJ3Sk1mY0pWS2NHcVg4eTdTM0pTZElJVFFoODEzc1dDbExEdkpQbWp6anRycEplUk5MYjRqNXl0TjJ2SmQ3ZVJyTEJGR09RME91eHdNUdIBb0FVX3lxTE5hVG5TU0ZTcHJZbUZOdnQ2b2pSUXZFVWtVZGJ3Sk1mY0pWS2NHcVg4eTdTM0pTZElJVFFoODEzc1dDbExEdkpQbWp6anRycEplUk5MYjRqNXl0TjJ2SmQ3ZVJyTEJGR09RME91eHdNUQ?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "'책 사고 모임 열고'…울주복지재단, 지역 독립서점과 상생",
-      "source": "연합뉴스",
-      "date": "2026-12-07",
-      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1GWFBDZXdxV2FXcDlvYk5YTXUxa0VwOVVBZFI4dmd0WDdPaTZIYnJKR0dwX1BDRW9Cb3Nfb2tKMFdPUE9CT0ItT2M1RWxIREF3YVQxT1NsTFFGd1nSAWBBVV95cUxPbmJUXzN4Vmh6UGx2RVBXTVdfUjh1WXBTMXBUNWxUNzJ2bDViU0dYTnN1dzYxWGRMbmttcGRLcE12R2lJaXQ4SEhLRlo1MDZOb1U4cmRYbHRSYjQ3b0ZGbkQ?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "과천시, 지역서점 활성화를 위한 ′청소년 책사줄게′ 특별강의 성황리에 마쳐",
-      "source": "세계로컬타임즈",
-      "date": "2026-12-07",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBVNzJmRU1uLXMxNTZZU3pFYjZNTWc2R0RVc1o2RGFjRDBkbmEtQkp2WjVONXR5RDlnRmdUMG1WR0ZxQlI1ZmE5X1d6WERZTEpmM1duc1VRVEl1UDc4VkZSaNIBXkFVX3lxTE5yUloxNlYwN0FKLUptQ2xyRm5zTDc3OXpFQUl0MUZGS3pBQkxfNW5pWGFDaDlTbGRVOU5xc1IwaGtoWlJNRTNMLW9oSmFKLVlHbm9LMm5nNzE1dFBUY2c?oc=5"
     },
     {
       "type": "event",
