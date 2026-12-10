@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T11:24:06+09:00",
+  "updatedAt": "2026-12-11T02:43:29+09:00",
   "items": [
     {
       "type": "event",
@@ -7,6 +7,13 @@
       "source": "뉴스아이이에스",
       "date": "2026-12-10",
       "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5CSGJCYU15a21MYXA1RDY5eXVkQ25iUWVOWmhoam42OEhqZkR4ai1oUDBlRnE2bnNDY1JWT1FWTFF6SVg4UGp6Tzl2R295MURfQUZCVUNqU2N0UmRXWkxTUUYzM1psbjZKaVFVald30gFyQVVfeXFMTnB2WTBjZmd2akwyRWpLQXhmVXptZzVacHN2b3hqc1BNaV9LZ0RUWVBzVkJzTDRyNlAteDRmR2tVRGl5ek51NldrODV0SVZYNjJ6N2huNlVQd0NQeV8yUlFSM1V2MkhnTU9fOHdOeUlfaVN3?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "제주 동네책방서 작가·번역가와 함께하는 겨울 독서",
+      "source": "뉴스제주",
+      "date": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBNZWJLWVRZVHl2Zjg1cm5NUHB2alV5YUY5UVdLbFQ0R1lxOVRJSFBzQ0lHVzRuU0ZIZVFLR1dKOWVaWl9oMkVDeTl2QkFtQ0VkNkZMM1FyMXRxUlJhczFaZXNVdGFGUW5DU1Vj?oc=5"
     },
     {
       "type": "news",
@@ -21,13 +28,6 @@
       "source": "고양신문",
       "date": "2026-12-09",
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBTVTRpZWloTmxVZjdiU1ZKTGkyVHNyY2FyRDJ5RnRGSDN3ZVpsZ0E2SFVtMkxmVkNaNWxVanNOTDRTdGUtaVJ4UTVlTHA0RURDbWhSczFxSGZYUWFTN25vYi11RXlnT0VJT0E?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "겨울 제주, 동네책방에서 만나는 책과 사람",
-      "source": "삼다일보",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1XUHFtU0VUWDBHUUVDMWRfQ2I1Tl9rTmhocTNCZ1M5cEQwRXpUVG4yU0hpZTBCdWxEUi15dzNLZmZfXzJKNnBtUFVKNTFRSTQ4bjJSazVrRVZKX1BMZEk2ZzlwTlJtWVJYeUZhVA?oc=5"
     },
     {
       "type": "event",
