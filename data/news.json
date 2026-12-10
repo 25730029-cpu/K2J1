@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-09T18:39:10+09:00",
+  "updatedAt": "2026-12-10T11:24:06+09:00",
   "items": [
+    {
+      "type": "event",
+      "title": "제주 한라도서관, 동네책방 5곳서 작가·번역가와 겨울 독서모임",
+      "source": "뉴스아이이에스",
+      "date": "2026-12-10",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5CSGJCYU15a21MYXA1RDY5eXVkQ25iUWVOWmhoam42OEhqZkR4ai1oUDBlRnE2bnNDY1JWT1FWTFF6SVg4UGp6Tzl2R295MURfQUZCVUNqU2N0UmRXWkxTUUYzM1psbjZKaVFVald30gFyQVVfeXFMTnB2WTBjZmd2akwyRWpLQXhmVXptZzVacHN2b3hqc1BNaV9LZ0RUWVBzVkJzTDRyNlAteDRmR2tVRGl5ek51NldrODV0SVZYNjJ6N2huNlVQd0NQeV8yUlFSM1V2MkhnTU9fOHdOeUlfaVN3?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "베스트셀러 너머 새로운 소설을 만나는 즐거움…대형서점과 독립출판의 만남",
+      "source": "K스피릿",
+      "date": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5XQVR6Njg0Q0cyQlRUc1ZRbFd5ZUQ2anRzMk83cjdPVkVyRml4amEyUXpHVC1pc18xZFNublppU2ctdG51TldoZllJOFJtNkcwZFdkeWMxeVV1MXRFS25Ja2NUUDhmNnl5REhqdlhsSdIBc0FVX3lxTFA0VlZ2X3lQa2ZsdnktZWZUZF9KZXpjQkZvcWVnUm5ZVDg4eGh1STQyT04wdS0yVG4zdGI0MTV2Z1VPeHB2SWYzMzZuMXFDM01ZRGF5SnZqMGFkRWtkQkV6SnBVLUwwanQzaTBKZVRObnFieUk?oc=5"
+    },
     {
       "type": "news",
       "title": "청년 시선으로 기록한 고양 동네책방 에세이 『어쩌다, 동네책방』 출간",
@@ -16,25 +30,11 @@
       "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1XUHFtU0VUWDBHUUVDMWRfQ2I1Tl9rTmhocTNCZ1M5cEQwRXpUVG4yU0hpZTBCdWxEUi15dzNLZmZfXzJKNnBtUFVKNTFRSTQ4bjJSazVrRVZKX1BMZEk2ZzlwTlJtWVJYeUZhVA?oc=5"
     },
     {
-      "type": "news",
-      "title": "제주 동네책방 5곳서 작가·번역가와 책 읽고 이야기 나눈다",
-      "source": "제주일보",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1HTmpsMHg1eGhSWlhCTVQ5aE5vNm5EdFJ1Q2lmMmdDdmgtQllVeG5CaE5rMEFEbHJjeDRvLTFsYmZZWmJGaVFISllVMlRXZFhCbkpfcHNEdmREcm96ZXRKZzVyeDlXQzRnbDRURA?oc=5"
-    },
-    {
       "type": "event",
       "title": "제주 동네책방서 작가와 번역가 만난다…'겨울 북토크'",
       "source": "뉴시스",
       "date": "2026-12-09",
       "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBaU2FyUkM2emxla0tMT1A1OUZFS3FnWjF6QXFZbG81YnVyUmV4VWwxd1JncTBmWkdDbjBpTXJhc3RXdUNpZlNmSEo5d1RJN0RDOXBRSzVqbzNrRG9VZE9HZFpwYmprZnpEeFBXSXo1bUxOcFlvbDF0WNIBeEFVX3lxTFBaU2FyUkM2emxla0tMT1A1OUZFS3FnWjF6QXFZbG81YnVyUmV4VWwxd1JncTBmWkdDbjBpTXJhc3RXdUNpZlNmSEo5d1RJN0RDOXBRSzVqbzNrRG9VZE9HZFpwYmprZnpEeFBXSXo1bUxOcFlvbDF0WA?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "한라도서관, 동네책방과 겨울 북토크 개최",
-      "source": "제주도민일보",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9RME1LdG5jcElvTWVDWTZzY2IxOWxsbk5Lc2xHbmxyZmducUwtc0xaaG52R2tUaEtzaDlXV3UySEJPX21GTXljSVJpeV9EOS01NHNkOENCNkhjQnBXVFR0LV9oeVlUY2lTaHBKR2NCQQ?oc=5"
     }
   ]
 }
