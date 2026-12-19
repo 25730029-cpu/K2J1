@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T06:35:45+09:00",
+  "updatedAt": "2026-12-19T12:51:30+09:00",
   "items": [
     {
       "type": "news",
@@ -7,6 +7,13 @@
       "source": "경인미래신문",
       "date": "2026-12-18",
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1KT2tnVWxUU21sZm9ISWYxVnd1UjcyLWFjcXozaC1Oa2dnZlN6aDdJSlZmbFdyX05FYlNBRlVOVEZsbmlXLXlrN2JyT1FaU2I0R0VUWVkyT0RWQ3BXZkxhNzN3?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "로컬ESC] 소리로 듣는 그림 · 전시장 같은 책방",
+      "source": "여수MBC",
+      "date": "2026-12-18",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5KejR1ZXdTcjIxZDlMb2tWc0NFcGdFUDZNLWJ3TnlaM0RhbkdfZXZzTVpMSFV6SjZzT2hQYjFIcS1TTUhoZ3FnQ2hJV0lpUjZE?oc=5"
     },
     {
       "type": "news",
@@ -28,13 +35,6 @@
       "source": "뉴스N제주",
       "date": "2026-12-10",
       "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5XYTVudFNTejlwcVY3R0xvSEZRN1Mwb3RhdW9tSG9vNGRUSGNQSjVvckxtSEtYWHJtTHAwZ0RwSEFNM3QzUXo3THI1T21pbjV5ZnhLdVlsVThZUk14cThQZG54enJJLUk?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "제주 동네책방서 작가와 번역가 만난다…'겨울 북토크'",
-      "source": "뉴시스",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84WTJvaW85X0RxVnVPbUZUWUY2UzBtOHVNYUlkbXVOX1FDZEdOci12QklCZWJNTUNMNTNILUVnQ2pIZFFOam91c0FDa3Q0WEktcGhVejYzU0hUaGJDX0VjZ9IBeEFVX3lxTFBaU2FyUkM2emxla0tMT1A1OUZFS3FnWjF6QXFZbG81YnVyUmV4VWwxd1JncTBmWkdDbjBpTXJhc3RXdUNpZlNmSEo5d1RJN0RDOXBRSzVqbzNrRG9VZE9HZFpwYmprZnpEeFBXSXo1bUxOcFlvbDF0WA?oc=5"
     }
   ]
 }
