@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-21T06:04:58+09:00",
+  "updatedAt": "2026-12-21T12:56:48+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "전주시청 책기둥도서관, 동네책방 10곳의 북 큐레이션",
+      "source": "비건뉴스",
+      "date": "2026-12-21",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9jc1o0VWZkaFA1eWFobHlyR1ZtSDVHaE40ZS16dzRHN2dub0ZrZ1hrcWlIN3liaHZveHFWWnpFeEdEc0o2R0d5cXoxcmY2SVZJME54dzU1bEl3TUJ2ZVJVV1FZOUVrQQ?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "[손정욱 팔도기행] 독립서점... 인천 강화",
+      "source": "더코리아저널",
+      "date": "2026-12-21",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5VSFNRc1NLSlVCSHRKaXozemRrek43NThmZUxYbG42SnYyZ0dIeVAwc2xRU3I4TnNMc0NLNldTSnM0NDJfa3pmVTJ6ZEhyYTd2ZmJheXo2X2c0UWJ3?oc=5"
+    },
     {
       "type": "news",
       "title": "여주시립도서관, 동네책방서 AI 글쓰기·재즈 인문학 프로그램 운영",
@@ -14,20 +28,6 @@
       "source": "여수MBC",
       "date": "2026-12-18",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5KejR1ZXdTcjIxZDlMb2tWc0NFcGdFUDZNLWJ3TnlaM0RhbkdfZXZzTVpMSFV6SjZzT2hQYjFIcS1TTUhoZ3FnQ2hJV0lpUjZE?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "동네책방 50곳이 고른 편애의 목록 [2026 행복한 책꽂이]",
-      "source": "시사IN",
-      "date": "2026-12-17",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBVU2RxQXZUdkVsaGE2c0VDLUpWeGZjT3pDMTY0a0VXWmtPX3dXYmw3WnM0RUhzU3lSQmgwTkh6VHpZcDBxcENPVEJQaTlYcU1VMjZWTnM2M1hEcG8tb1NDS0VJc3A4Qzdnamc?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "AI 시대, 동네 책방에서 찾은 질문의 첫걸음",
-      "source": "OhmyNews",
-      "date": "2026-12-17",
-      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB0bXY4SE4yV0gxRkl2MTRlTzZzOE1jVlRIZWxjRUEtem1pZ080WUx2SnhOYjVELUFxYVVBWWl0cXdUeEVvU0hOUGE4dXJYdjIxZk9vc3ozNm8ydFF5bHcwSlpDWDRXaW4wa1ZyWlBqV3Zsd3FBTTdZ0gF0QVVfeXFMTUNSV0FnNkhpSVFMUl8xSTd0cmVXdEVFMkQ3cVU1NkthQ3daMFhGQkhIUVhldGJXZzZtMGFuYU96cTFYZm9RTTFhemY1ZlZJc1dGRVpRbWhQVTlVdF9aRnhIUGwzd2JZckZwRFBaekFaZGsyeDc?oc=5"
     },
     {
       "type": "event",
