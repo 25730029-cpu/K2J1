@@ -1,6 +1,27 @@
 {
-  "updatedAt": "2026-12-22T14:32:56+09:00",
+  "updatedAt": "2026-12-22T22:29:06+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "독립서점서 사진 찍고 “내일 알라딘에 사러 간다”…뭇매 맞은 독서가의 해명",
+      "source": "주간경향",
+      "date": "2026-12-22",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE90cjk0RG1xb1hKWldNZU93cl9EQ2x5cmNTdHdqNEo4VTZ3X1ZieFJ1eThVeGN1SGhrX1FibEN2cTBxUWMzdzdxbjdKV0VsU0V1OXA4U2xNdUJYb0RWX3c?oc=5"
+    },
+    {
+      "type": "news",
+      "title": "독립출판 유통 막막하시죠…전국 1414개 책방 이어드립니다",
+      "source": "국제신문",
+      "date": "2026-12-22",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOdWpTeUs5c0hKbS1TNzBsd3RmYWRFZ3lBUlZQaHJSOU9sbkNYUk5ueW5mclhoQmlTVHRDNmxuVGwzWnUzSmJZSkU2NmZYeENFd29DQ3lQY0dCWFFCcGhiWk5JSENYaWk1b1RLWnh0YjN1YWNweGVVSENxaDBtclBKUjdQR2RPdEM1UmJEVTln?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "교보문고 여행서점 ‘오디세이:K’ 내수동 개관…북토크·카페·오픈 혜택",
+      "source": "www.diarypoint.com",
+      "date": "2026-12-22",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5CYTloQXluOXZFS0FGOXgxQ0NPdnY0bWN5dk1qQU14Tnp5VjRUX0VHN2hsVFJmbzNkU2ZRUTg1Vzl4VGQ2clNFVUdHQ2JaVEoyT2l5bEJKd1J5Ny1JR1RQbVg2eHd1SDdpOWs0?oc=5"
+    },
     {
       "type": "news",
       "title": "[현장] 책벌레들의 송년회… 소도시 독립서점 ‘북(Book)적이는 밤’",
@@ -9,32 +30,11 @@
       "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5RR1AwUExqa3NFVm54RDVacVZ3SVR0aWVtV1dhR2FlekVEZWM2SEk2VnJhVDBFZWRnM0FRdkJfYjdOcUJhbVY1R0pLQVhXcEU2WDBDelVsVm1FQi1p?oc=5"
     },
     {
-      "type": "news",
-      "title": "[박재향 칼럼] 누구나 창작자가 될 수 있는 마법 같은 공간, 책방 짙은:",
-      "source": "블로그",
-      "date": "2026-12-21",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOYnJvbGUyQmNLZXhOZF94QlJ0bXpxd01wX2Z5S2R3SHZVSEJTRGJzdTUwbkxiNm9rdmotbEV4RlRDbGRUSVFjNkI4ZEU5ZWtQTVNScjlWRlFoOFlnWHdFTDc2UWhWbE1Ja0dhYTREMUFHSXZ0OUUwSUxlRjVnZlJpNm5n?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "[박재향 칼럼] 누구나 창작자가 될 수 있는 마법 같은 공간, 책방 짙은: : 네이버 블로그",
-      "source": "Naver Blog",
-      "date": "2026-12-21",
-      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNVHJBR3dfMXV3NTJvNkxyRnpINllmU1pUQ1gtcXVrQUgxMFlyd1l4UloyMFVucGFWLWsyUzNwSmdwNEJueldzVHNYaU5rcERoMWVwMnNKOTFXR2tXVkVfUWdwNzQycWJURWN6UDNuMWFXaE96aEcwWWJVcDFOaWVCMk4tUmlEZ1pHSGhpSTlLeC1iZw?oc=5"
-    },
-    {
       "type": "event",
       "title": "로컬ESC] 소리로 듣는 그림 · 전시장 같은 책방",
       "source": "여수MBC",
       "date": "2026-12-18",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5KejR1ZXdTcjIxZDlMb2tWc0NFcGdFUDZNLWJ3TnlaM0RhbkdfZXZzTVpMSFV6SjZzT2hQYjFIcS1TTUhoZ3FnQ2hJV0lpUjZE?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "제주특별자치도 한라도서관, 동네책방과‘겨울 북토크’연다",
-      "source": "누리일보",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE82bTdnOHhMMEdRVWxQU0JXVmt3bGpWWFQ0SGI0SGs2UEFpbE9zSkNJbEQyUzdnVExlalY3SnM5MEN4QTdsQVlmZ0h5UjIwT28tSUVnVzJoRDBSSl9aR1RDTlZR?oc=5"
     }
   ]
 }
