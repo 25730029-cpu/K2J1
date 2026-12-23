@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-23T05:40:36+09:00",
+  "updatedAt": "2026-12-23T10:01:37+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "경제학자는 오늘도 동네책방에 갑니다",
+      "source": "브런치",
+      "date": "2026-12-23",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE80V195SU5NM2JoOENsa1praHFxOENydHdGTTBKNkNNMUNUaS10Z2NPWjNEWW9hWG5PTUh5amgxbWpVbXlaM2JPbEpTSmFOVnZyM0E?oc=5"
+    },
     {
       "type": "news",
       "title": "독립서점서 사진 찍고 “내일 알라딘에 사러 간다”…뭇매 맞은 독서가의 해명",
@@ -21,13 +28,6 @@
       "source": "https://www.diarypoint.com/",
       "date": "2026-12-22",
       "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5CYTloQXluOXZFS0FGOXgxQ0NPdnY0bWN5dk1qQU14Tnp5VjRUX0VHN2hsVFJmbzNkU2ZRUTg1Vzl4VGQ2clNFVUdHQ2JaVEoyT2l5bEJKd1J5Ny1JR1RQbVg2eHd1SDdpOWs0?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "[현장] 책벌레들의 송년회… 소도시 독립서점 ‘북(Book)적이는 밤’",
-      "source": "세계비즈",
-      "date": "2026-12-22",
-      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5RR1AwUExqa3NFVm54RDVacVZ3SVR0aWVtV1dhR2FlekVEZWM2SEk2VnJhVDBFZWRnM0FRdkJfYjdOcUJhbVY1R0pLQVhXcEU2WDBDelVsVm1FQi1p?oc=5"
     },
     {
       "type": "event",
