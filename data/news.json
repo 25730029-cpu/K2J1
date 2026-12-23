@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-23T10:01:37+09:00",
+  "updatedAt": "2026-12-23T18:33:46+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "[책방지기의 오늘 이 책]51 화창한 서점",
+      "source": "김포신문",
+      "date": "2026-12-23",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1XTE1ZUm1jWHNCSHNyWkNGNmh0eHhXM25tVC11ZzBxcGZEQk9iaE85OFFwQ2hjV01CQW5xR3VtdF9IWFppWGdjbHZET2FvYTJzQWNITkhIZ3h5TkM4OElZOXkzYTNNeUnSAWtBVV95cUxOd3BYbk4zdGlCNmxQNVg0dU1SZ1ZMaEhQb09CTTl5cGUtSnpxWVRtTDVTdFhweFNzeExyY1JqRmlBWWtUTHdmYWY3VzJMQVFYZG9SR3pkNXF5dXdSSG4wWFp6emxNaXZMaENxMA?oc=5"
+    },
     {
       "type": "news",
       "title": "경제학자는 오늘도 동네책방에 갑니다",
@@ -14,13 +21,6 @@
       "source": "주간경향",
       "date": "2026-12-22",
       "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE90cjk0RG1xb1hKWldNZU93cl9EQ2x5cmNTdHdqNEo4VTZ3X1ZieFJ1eThVeGN1SGhrX1FibEN2cTBxUWMzdzdxbjdKV0VsU0V1OXA4U2xNdUJYb0RWX3c?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "독립출판 유통 막막하시죠…전국 1414개 책방 이어드립니다",
-      "source": "국제신문",
-      "date": "2026-12-22",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOdWpTeUs5c0hKbS1TNzBsd3RmYWRFZ3lBUlZQaHJSOU9sbkNYUk5ueW5mclhoQmlTVHRDNmxuVGwzWnUzSmJZSkU2NmZYeENFd29DQ3lQY0dCWFFCcGhiWk5JSENYaWk1b1RLWnh0YjN1YWNweGVVSENxaDBtclBKUjdQR2RPdEM1UmJEVTln?oc=5"
     },
     {
       "type": "event",
