@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T18:33:46+09:00",
+  "updatedAt": "2026-12-24T03:39:14+09:00",
   "items": [
     {
       "type": "news",
@@ -24,17 +24,17 @@
     },
     {
       "type": "event",
-      "title": "교보문고 여행서점 ‘오디세이:K’ 내수동 개관…북토크·카페·오픈 혜택",
-      "source": "https://www.diarypoint.com/",
-      "date": "2026-12-22",
-      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5CYTloQXluOXZFS0FGOXgxQ0NPdnY0bWN5dk1qQU14Tnp5VjRUX0VHN2hsVFJmbzNkU2ZRUTg1Vzl4VGQ2clNFVUdHQ2JaVEoyT2l5bEJKd1J5Ny1JR1RQbVg2eHd1SDdpOWs0?oc=5"
-    },
-    {
-      "type": "event",
       "title": "로컬ESC] 소리로 듣는 그림 · 전시장 같은 책방",
       "source": "여수MBC",
       "date": "2026-12-18",
       "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5KejR1ZXdTcjIxZDlMb2tWc0NFcGdFUDZNLWJ3TnlaM0RhbkdfZXZzTVpMSFV6SjZzT2hQYjFIcS1TTUhoZ3FnQ2hJV0lpUjZE?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "제주특별자치도 한라도서관, 동네책방과‘겨울 북토크’연다",
+      "source": "누리일보",
+      "date": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE82bTdnOHhMMEdRVWxQU0JXVmt3bGpWWFQ0SGI0SGs2UEFpbE9zSkNJbEQyUzdnVExlalY3SnM5MEN4QTdsQVlmZ0h5UjIwT28tSUVnVzJoRDBSSl9aR1RDTlZR?oc=5"
     }
   ]
 }
