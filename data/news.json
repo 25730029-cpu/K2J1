@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T02:18:24+09:00",
+  "updatedAt": "2026-12-27T06:23:15+09:00",
   "items": [
     {
       "type": "news",
@@ -24,17 +24,17 @@
     },
     {
       "type": "event",
-      "title": "제주특별자치도 한라도서관, 동네책방과‘겨울 북토크’연다",
-      "source": "누리일보",
-      "date": "2026-12-09",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE82bTdnOHhMMEdRVWxQU0JXVmt3bGpWWFQ0SGI0SGs2UEFpbE9zSkNJbEQyUzdnVExlalY3SnM5MEN4QTdsQVlmZ0h5UjIwT28tSUVnVzJoRDBSSl9aR1RDTlZR?oc=5"
-    },
-    {
-      "type": "event",
       "title": "제주도 한라도서관 '겨울, 책방에서 만나요' 북토크",
       "source": "한라일보",
       "date": "2026-12-09",
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5yZ1VFVTJINVpQVnMwZ3lpV1JLSHNKWG1SeVNBaHNDcGpfWldjaUFVMWFMWXFqV3RiSGxTTDIwbS1BWnhYLTBsZlc2anJ4aTVmeU5MZW04d1ZHMGZmZkpyUEJjbE5aTmRQbUE?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "한라도서관, 동네책방과 ‘겨울 북토크’ 연다",
+      "source": "지금제주",
+      "date": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFAxbWdUUUlwd3Q0VHgtSmZnNWdIdl9hdkt0UjQzWExvbXdNU1lLb0E2cUhxQ0pVVE9lc0lRbWFIN1NXOTZPRmRxVGJNUmpKYXZaWFFYWllFRm5BWmx4VExYYUNJNzhoQlNTMllxeWdR?oc=5"
     }
   ]
 }
