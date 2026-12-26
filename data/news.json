@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-26T09:54:25+09:00",
+  "updatedAt": "2026-12-26T18:25:48+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "문체부 장관, 혜화동 책방에서 젊은 서점인과 대화…내년 지역서점 지원 138억 원",
+      "source": "한국미디어창업뉴스",
+      "date": "2026-12-26",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZVGNkQTVmeE12MWNRQ3hZWUZnZ0FXQ2ktd1Exb2VReHNVMDQzMmdVUVJETkhiTm5oa3RNdGw0RWpfUTV1UjlJd0Y0TURQS21OeWlURFFYOE5VdmRWSF9MZHp4YVdvY01PNzVYTtIBcEFVX3lxTE8xLUlfd0NEcHlUaDZkQUFBalU3OUs1bnh5R3JDek5SR1diMVQzTWU2LVB4SS1JY2l6Sml6UnowdFFLa0YzVXl3YzlocXI5bFFnSTFVTUFBQzR5N0xiYkV3Ync3TjR5LXp1VkV6dlpVVV8?oc=5"
+    },
     {
       "type": "news",
       "title": "성북구, 동네책방 상생 모델 안착…9년 앞선 정책이 만든 온정",
@@ -16,25 +23,18 @@
       "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8xNkI4cnc4dFJDM3Q1Y0g4RFFWZUJTRUpJWU51dHBoUjBxRWJhUndQMnZ5UDRqY3daSl9ySXdlQUZNT0RnbFZmdFlaU0xGdEhrMVhXY2x0c1ZKb0VRbEZ3Wk4zMFJ3ZFNJX3Y0UNIBcEFVX3lxTFByRHBGX3AtOTFkcWZjQWZtaW9MTXNsN2ZlMHVCbV83QTc2cE5fazN2MWNjMmd3YndkNUpqR1ZxRFFRYmNIQmlrUEJUb0M3UzBIb01JWWVoek9DNW1ybWVXZTFoT1ZMZ0Y2empVYi03a3M?oc=5"
     },
     {
-      "type": "news",
-      "title": "지역서점 예산 84% 늘린 정부…서점인들은 왜 책값 지원 꺼냈나",
-      "source": "이투데이",
-      "date": "2026-12-25",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBlMENMY1JnRGszbXBJWjA4Q1IzYjZtVUNSZnJjelMzZkVPcXJMZ19hMUFadDh1bl9teWIxUzZ1Y3dKclpFX3NuLWdvZGw0dm5vcE1aZQ?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "로컬ESC] 소리로 듣는 그림 · 전시장 같은 책방",
-      "source": "여수MBC",
-      "date": "2026-12-18",
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5KejR1ZXdTcjIxZDlMb2tWc0NFcGdFUDZNLWJ3TnlaM0RhbkdfZXZzTVpMSFV6SjZzT2hQYjFIcS1TTUhoZ3FnQ2hJV0lpUjZE?oc=5"
-    },
-    {
       "type": "event",
       "title": "제주특별자치도 한라도서관, 동네책방과‘겨울 북토크’연다",
       "source": "누리일보",
       "date": "2026-12-09",
       "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE82bTdnOHhMMEdRVWxQU0JXVmt3bGpWWFQ0SGI0SGs2UEFpbE9zSkNJbEQyUzdnVExlalY3SnM5MEN4QTdsQVlmZ0h5UjIwT28tSUVnVzJoRDBSSl9aR1RDTlZR?oc=5"
+    },
+    {
+      "type": "event",
+      "title": "제주도 한라도서관 '겨울, 책방에서 만나요' 북토크",
+      "source": "한라일보",
+      "date": "2026-12-09",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5yZ1VFVTJINVpQVnMwZ3lpV1JLSHNKWG1SeVNBaHNDcGpfWldjaUFVMWFMWXFqV3RiSGxTTDIwbS1BWnhYLTBsZlc2anJ4aTVmeU5MZW04d1ZHMGZmZkpyUEJjbE5aTmRQbUE?oc=5"
     }
   ]
 }
