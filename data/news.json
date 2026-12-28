@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-28T19:50:53+09:00",
+  "updatedAt": "2026-12-29T06:58:19+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "새해맞이 제주 호캉스 대결… 한화 ‘설산 트레킹’ vs 신라 ‘심야 책방’",
+      "source": "이코노미톡뉴스",
+      "date": "2026-12-29",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5kSnh0a3NxUndHS3hqcTNZazl2bDF3SjRERXFmeG02UGVJOVl4X1Nyc1E5NVByZ2lETXBXQ2lYWFIyMkQxcmFGWkRGMzVvdkdOREpFYTV0VjJaNURXNnhQQzBNLU5aR0hLN1VGd2N3?oc=5"
+    },
     {
       "type": "news",
       "title": "제주신라호텔, 지역 서점·작가 협업 새해맞이 이벤트···전면 무료",
@@ -21,13 +28,6 @@
       "source": "이뉴스투데이",
       "date": "2026-12-28",
       "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9QS3N6WVF0cU1Jb2lLNG5vN0dpYTh1Zjg0NXQ5bjh4X1dQSEhBSk43Z0hjY0drUG1HT3hYT3oyNmtlNFp0amNpUmhUTUZSaWFPNHFEM0xaX3U4bmJmVDVIVFduVVhRaWNVMXNsaFBzbjfSAXRBVV95cUxQbmpTT3NrSTNzU3Q1MWlWQ3JPbEdtbkVBZTBTTGNtclIwWEhqbUtHS0lxRXBOY2NCXzBveDVFb25EanpIeXZDZVVhYTJaNHhJUktaaTFxM3RLNUJfSWdGWTVNdkNHdU9oWERLRmoyMU94RnU2Zw?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "롯데그룹, 김장 나누고 보육환경 개선…군 장병에 '청춘책방' 10년째",
-      "source": "한국경제",
-      "date": "2026-12-28",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9fSHAwYkJfc2E1OWVRTTFvb0xDamhsWUo0MzlaQ2RKUWZpNmJyRGsxZUlGQmh4ZGZBeU04UVhnMVVfaERiR2FXb3B0bDNMLVpCcWtIM3FJOS1Rdw?oc=5"
     },
     {
       "type": "event",
