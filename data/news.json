@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T22:40:04+09:00",
+  "updatedAt": "2026-12-31T06:02:45+09:00",
   "items": [
     {
       "type": "news",
@@ -16,6 +16,13 @@
       "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBGMUoxUDNCSDFDOUV0MkcxTTNFUDhFdjdUTWdYNjEzOTRmU3AyVkR0dG5OWmlxd2JPbVBTMjlHVVhoSllaR2Y2dmppczBvalAwMXFtVXotQmhwc3JvSGd6a2pCaElDQ3lBOXkw0gFvQVVfeXFMTTFQTDBNam5SeEI0alpaVGlRbkpRRWJvZkZUQklGVm1POG5xYVEzQkQ5czl5bDlSdi1zZXVFd2o3V0UzcFdyTlBuaG9jcHdYUGNudm5icUVwckhybllFZHlYc3I0Z0RRVVVqakdlTUtn?oc=5"
     },
     {
+      "type": "event",
+      "title": "작가 15인을 책의 세계로 이끈 첫 책과 마지막 책, 광화문 팝업 서점 《작가들의 인생책방》",
+      "source": "https://www.d-art.co.kr/",
+      "date": "2026-12-30",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8tUWNQQ1dSU2FpSDI1SVE0bnB1RmhjaWRZbTk5ZWJwUTFJbWNITEc2eXlZd1ZhbG9jNWw4MkJaRkc4ZHd3dXp5SWRqYlowSERxSEpSa3gyaVJMbHRtbnZQYXl1ejVoNWM?oc=5"
+    },
+    {
       "type": "news",
       "title": "온라인으로 책 사는 시대, 독립서점은 무엇으로 차별화할까",
       "source": "유스연합",
@@ -28,13 +35,6 @@
       "source": "아던트뉴스",
       "date": "2026-12-28",
       "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9ZTlpYTkRJb0g1dFlVMXR5S2p2NUl2OG1tM1praDJjcW5RcHM2MDVlRVVjNHI4VG9GbHVsOWYtYUNWRFJUZ05EaUtpd2NnTlptOXlNS25USVdnVjRyNUlCN3NwSHdLVUdLTERZdlRiVdIBc0FVX3lxTE5aWDVKbGhDQjE0blFWWDJnMmF6VzJXcTVmQklZcElXUUhIRjFkZ2FxSmMwdldHckRQZTVEeUlNdjhFc05mcnZNZGI4TUI1VHM2WFZVazNiWHNxOFBMYUkzTG92M0duSHRyNTYzb1ZUcTJfUGc?oc=5"
-    },
-    {
-      "type": "event",
-      "title": "제주신라호텔, 지역 독립서점·작가와 협업…새해맞이 무료 체험 3종 운영",
-      "source": "오늘경제",
-      "date": "2026-12-28",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5SaFpweVViY0ZZT3NoWnpVU0h6dGtYNEY2eG1zN0d6U0ljTVE5OWVndXYxR3BvRVd3Q2tWa0pmeDY3ckZOMmNGWk5ZX2dwYTV3bm1OalNwNmZ5TnZxamdORlZPWHdjMDRBaWZjM0o0WUxTcW8?oc=5"
     }
   ]
 }
