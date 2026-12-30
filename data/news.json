@@ -1,6 +1,13 @@
 {
-  "updatedAt": "2026-12-30T06:43:52+09:00",
+  "updatedAt": "2026-12-30T13:56:01+09:00",
   "items": [
+    {
+      "type": "news",
+      "title": "파주시, 출판도시 넘어 ‘책 읽는 도시’로...창작자·출판사·지역서점과 상생",
+      "source": "뉴스로드",
+      "date": "2026-12-30",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBGMUoxUDNCSDFDOUV0MkcxTTNFUDhFdjdUTWdYNjEzOTRmU3AyVkR0dG5OWmlxd2JPbVBTMjlHVVhoSllaR2Y2dmppczBvalAwMXFtVXotQmhwc3JvSGd6a2pCaElDQ3lBOXkw0gFvQVVfeXFMTTFQTDBNam5SeEI0alpaVGlRbkpRRWJvZkZUQklGVm1POG5xYVEzQkQ5czl5bDlSdi1zZXVFd2o3V0UzcFdyTlBuaG9jcHdYUGNudm5icUVwckhybllFZHlYc3I0Z0RRVVVqakdlTUtn?oc=5"
+    },
     {
       "type": "event",
       "title": "작가 15인을 책의 세계로 이끈 첫 책과 마지막 책, 광화문 팝업 서점 《작가들의 인생책방》",
@@ -10,31 +17,24 @@
     },
     {
       "type": "news",
+      "title": "온라인으로 책 사는 시대, 독립서점은 무엇으로 차별화할까",
+      "source": "유스연합",
+      "date": "2026-12-29",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE01N1prS253MmRidm15bnNyTzVhWC05cm5HS2p2cDNyWDcwZHhueHhEUXg2SVQwTFpmMEpSMUxxRUxMWDZ0UmlRbWpET1VQZzg2emNr?oc=5"
+    },
+    {
+      "type": "news",
       "title": "파주시 교하도서관, 창작자·출판사·지역서점과 출판문화 사업 운영",
       "source": "매일일보",
       "date": "2026-12-29",
       "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5HeFNlaE52ZkpvMFFNU0NzNlhNTFJ3ZVNLbkx0SW5MeWVvR2VIWnVlYVdwYVFXX3g4VFZadlU0bl8xTHUtZ1gyaWFMY0N0TnpjUEwwOVpjZG1jVEk2VmpoT3pxbWI?oc=5"
     },
     {
-      "type": "news",
-      "title": "파주시 교하도서관, 창작자·출판사·동네책방을 독자와 잇다",
-      "source": "Queen 이코노미퀸",
-      "date": "2026-12-29",
-      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1xVEtTUnptRVJRU0IyQjZJU2JhdktFa2hHMTZNYXN5T0ExbGNnLUdPZm1scFFYMzNvQnVHZHpEV0tRelpXX0RYbkF5U2hXZWpCTXQ4emlobkIyMHk3NmVScTVYNGMwUDQ4?oc=5"
-    },
-    {
-      "type": "news",
-      "title": "파주시 교하도서관, 창작자·출판사·동네책방 잇는 출판 생태계 구축",
-      "source": "오늘경제",
-      "date": "2026-12-29",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5mOFlQZnN2SlZvZG9UT0toTmxlakVEcU1ub0R0bnFiU0FLZXJEaXdTTC0yWmpTNzlPQmR0VXgzMjlJbE9GaW5uZlQ0UENVQnBhZjFqWE1mWXltTG5oZ0FoOTZzd0I2WWxVcEUyQ1I0b2pTS2s?oc=5"
-    },
-    {
       "type": "event",
       "title": "창작자·출판사·동네책방이 한 도서관에…파주 교하도서관, 북페어 이틀 3,886명",
       "source": "케이트렌디뉴스",
       "date": "2026-12-29",
-      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFA2Z2Nnc2lTSHgtX2NiTU53azBEV3pRV3FPTVhUZlVwaG52NlpxcTFVUDhBRE1OaXBiX1JMbzV3di1CT3RhY3c4UHhyWG9nZXBFTjZEaUlTVEE2VU5UekNzMmJQRWpMWDZtRVdaVmNfZw?oc=5"
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBvTHpLMTd6VjFWaFBqV0FoNGE5UkFSYlBrZ1NQWDV3RTZoQkZrazRteFE2ZkFhSVItakxkbVdNUUpwSE9hQldyWjk0Z2s3RTdNM0QwRmZCRmp5MEV6V3NjbFZWQWhFRk54RGxiVEhnYjA?oc=5"
     }
   ]
 }
